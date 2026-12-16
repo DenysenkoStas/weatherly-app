@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'Weatherly',
         short_name: 'Weatherly',
-        description: 'A weather app with city search, geolocation, and 7-day forecast.',
+        description: 'A weather app with city search, geolocation, and 16-day forecast.',
         theme_color: '#111827',
         background_color: '#111827',
         display: 'standalone',

@@ -86,7 +86,7 @@ No API keys required.
 
 ```
 e2e/              # End-to-end tests and the fake API answers they use
-public/           # Favicon and PWA icons
+public/           # Favicon, PWA icons, and the link preview image
 src/
 ├── components/   # UI components, each in its own folder with a skeleton where needed
 ├── hooks/        # Data fetching and app state (weather, favorites, units, theme…)

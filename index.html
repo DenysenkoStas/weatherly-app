@@ -29,6 +29,17 @@
     <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Weatherly — a weather app with city search, geolocation, and 16-day forecast." />
+    <!-- Link preview in messengers and social networks. They don't run scripts, so it is the same for
+         every city. No og:url: a city link (?lat=…&lon=…) could then be replaced with the bare address.
+         The image address must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Weatherly" />
+    <meta property="og:description" content="Current weather, hourly and 16-day forecast, and air quality for any city." />
+    <meta property="og:image" content="https://denysenkostas.github.io/weatherly-app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Weatherly: a temperature curve over a day with weather icons" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Weatherly</title>
   </head>
   <body>
