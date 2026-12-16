@@ -40,6 +40,11 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Weatherly: a temperature curve over a day with weather icons" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Connect to the APIs while the script is still loading: the weather is requested only after the
+         app starts, and without this the first request also waits for a new connection -->
+    <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+    <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin />
+    <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin />
     <title>Weatherly</title>
   </head>
   <body>
