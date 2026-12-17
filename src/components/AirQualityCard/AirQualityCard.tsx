@@ -1,20 +1,24 @@
 import { useId } from 'react'
-import type { AirQualityCurrent } from '../../types'
-import { AQI_LEVELS, getAqiLevel, getAqiScalePosition, getPollenReadings } from '../../utils'
-import type { AqiLevel, PollenLevel, PollenType } from '../../utils'
+import type { AirQualityResponse } from '../../types'
+import {
+  AQI_LEVELS,
+  getAirForecast,
+  getAqiLevel,
+  getAqiScalePosition,
+  getCityHour,
+} from '../../utils'
+import { AirTrends } from './AirTrends'
+import type { AirTrendsTranslations } from './AirTrends'
 import styles from './AirQualityCard.module.scss'
 
-interface AirQualityCardTranslations {
+interface AirQualityCardTranslations extends AirTrendsTranslations {
   air_quality: string
-  aqi_levels: Record<AqiLevel, string>
   pm_unit: string
-  pollen: string
-  pollen_types: Record<PollenType, string>
-  pollen_levels: Record<PollenLevel, string>
+  other_pollen: string
 }
 
 interface AirQualityCardProps {
-  airQuality: AirQualityCurrent
+  airQuality: AirQualityResponse
   t: AirQualityCardTranslations
 }
 
@@ -24,11 +28,14 @@ function formatPm(value: number | null): string {
 
 export function AirQualityCard({ airQuality, t }: AirQualityCardProps) {
   const titleId = useId()
-  const aqi = airQuality.european_aqi
+  const { current, hourly, timezone } = airQuality
+  const aqi = current.european_aqi
   if (aqi === null) return null
 
   const level = getAqiLevel(aqi)
-  const pollen = getPollenReadings(airQuality)
+  const forecast = getAirForecast(hourly, getCityHour(new Date(), timezone))
+  const { lowPollen } = forecast
+  const hasTrends = forecast.aqi !== null || forecast.pollen.length > 0
 
   return (
     <section className={styles.card} aria-labelledby={titleId}>
@@ -57,24 +64,26 @@ export function AirQualityCard({ airQuality, t }: AirQualityCardProps) {
           <div className={styles.pollutant}>
             <dt className={styles.label}>PM2.5</dt>
             <dd className={styles.value}>
-              {formatPm(airQuality.pm2_5)} <span className={styles.unit}>{t.pm_unit}</span>
+              {formatPm(current.pm2_5)} <span className={styles.unit}>{t.pm_unit}</span>
             </dd>
           </div>
           <div className={styles.pollutant}>
             <dt className={styles.label}>PM10</dt>
             <dd className={styles.value}>
-              {formatPm(airQuality.pm10)} <span className={styles.unit}>{t.pm_unit}</span>
+              {formatPm(current.pm10)} <span className={styles.unit}>{t.pm_unit}</span>
             </dd>
           </div>
         </dl>
       </div>
 
-      {pollen.length > 0 && (
-        <p className={styles.pollen}>
-          <span className={styles.pollenLabel}>{t.pollen}:</span>{' '}
-          {pollen
-            .map(({ type, level }) => `${t.pollen_types[type]} — ${t.pollen_levels[level]}`)
-            .join(', ')}
+      {hasTrends && <AirTrends forecast={forecast} t={t} />}
+
+      {lowPollen.length > 0 && (
+        <p className={`${styles.pollen} ${hasTrends ? styles.pollenOther : ''}`}>
+          <span className={styles.pollenLabel}>
+            {forecast.pollen.length > 0 ? t.other_pollen : t.pollen}:
+          </span>{' '}
+          {lowPollen.map((type) => `${t.pollen_types[type]} — ${t.pollen_levels.low}`).join(', ')}
         </p>
       )}
     </section>

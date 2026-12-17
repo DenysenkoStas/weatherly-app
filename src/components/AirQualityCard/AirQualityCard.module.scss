@@ -166,6 +166,12 @@
   border-top: 1px solid var(--border);
 }
 
+// Right under the hourly rows, which have the line above them
+.pollenOther {
+  padding-top: 0;
+  border-top: none;
+}
+
 .pollenLabel {
   color: var(--text-muted);
 }

@@ -1,0 +1,134 @@
+@use '../../styles/breakpoints' as *;
+@use '../../styles/a11y' as *;
+
+$text-width: 400px;
+$text-gap: 20px;
+
+.trends {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  @media (min-width: $desktop) {
+    display: grid;
+    grid-template-columns: $text-width minmax(0, 1fr);
+    align-items: center;
+    column-gap: $text-gap;
+  }
+}
+
+.text {
+  display: flex;
+  justify-content: space-between;
+  column-gap: 12px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+
+  @media (min-width: $desktop) {
+    justify-content: flex-start;
+  }
+}
+
+// Without the visible "Pollen:" the name starts the line
+.name {
+  display: inline-block;
+  font-weight: 500;
+  color: var(--text-heading);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  @media (min-width: $desktop) {
+    .prefix + &::first-letter {
+      text-transform: none;
+    }
+  }
+}
+
+.prefix {
+  @include visually-hidden;
+
+  @media (min-width: $desktop) {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    color: var(--text-muted);
+  }
+}
+
+.levels {
+  text-align: right;
+
+  @media (min-width: $desktop) {
+    text-align: left;
+  }
+}
+
+// Moves to the next line as a whole on narrow screens
+.worst {
+  display: inline-block;
+}
+
+.strip {
+  display: grid;
+  gap: 2px;
+  height: 10px;
+}
+
+// The colours of data-level come from AirQualityCard
+.hour {
+  background: var(--aqi-color, var(--border));
+  border-radius: 2px;
+
+  &[data-pollen='low'] {
+    --aqi-color: #fcd34d;
+  }
+
+  &[data-pollen='moderate'] {
+    --aqi-color: #f97316;
+  }
+
+  &[data-pollen='high'] {
+    --aqi-color: #dc2626;
+  }
+}
+
+.axis {
+  display: grid;
+  gap: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+
+  @media (min-width: $desktop) {
+    margin-left: $text-width + $text-gap;
+  }
+}
+
+.axisLabel {
+  // Keep in sync with AXIS_STEP in AirTrends.tsx
+  grid-column: span 4;
+  white-space: nowrap;
+}

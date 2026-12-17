@@ -17,7 +17,7 @@ A weather web app built with React and TypeScript. Search for a city or use your
 - 16-day forecast with daily highs, lows, and chance of precipitation
 - Summary of the selected day: sunrise and sunset, highest UV index, total precipitation, strongest wind and gusts
 - Hourly forecast for each day with a chart: temperature, feels like, wind (speed and direction), or precipitation in mm
-- Air quality: European AQI, PM2.5, PM10, and pollen in season (Europe)
+- Air quality: European AQI, PM2.5, PM10, and pollen in season (Europe), with the worst hours of the next day
 - Day and night weather icons, background tinted by the current sky
 
 **Cities**

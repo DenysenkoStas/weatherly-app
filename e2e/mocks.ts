@@ -102,6 +102,29 @@ function forecast(place: Place) {
   }
 }
 
+/** Fair air and no pollen, for three days */
+function airQuality() {
+  const now = new Date()
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const time = Array.from({ length: 72 }, (_, i) => format(new Date(today + i * 3_600_000)))
+  const none = time.map(() => null)
+
+  return {
+    timezone: 'UTC',
+    current: { european_aqi: 23, pm2_5: 7, pm10: 9 },
+    hourly: {
+      time,
+      european_aqi: time.map(() => 23),
+      alder_pollen: none,
+      birch_pollen: none,
+      grass_pollen: none,
+      mugwort_pollen: none,
+      olive_pollen: none,
+      ragweed_pollen: none,
+    },
+  }
+}
+
 /** The answer for an API request; undefined for a place the mocks don't know */
 function answer(url: URL): unknown {
   const params = url.searchParams
@@ -127,19 +150,7 @@ function answer(url: URL): unknown {
       return place ? { address: { city: place.name[language] } } : { error: 'Unable to geocode' }
     }
     case 'air-quality-api.open-meteo.com':
-      return {
-        current: {
-          european_aqi: 23,
-          pm2_5: 7,
-          pm10: 9,
-          alder_pollen: null,
-          birch_pollen: null,
-          grass_pollen: null,
-          mugwort_pollen: null,
-          olive_pollen: null,
-          ragweed_pollen: null,
-        },
-      }
+      return airQuality()
     case 'archive-api.open-meteo.com': {
       // One answer per year; the normal high is 6° below today's
       const place = findPlace(Number.parseFloat(params.get('latitude') ?? ''))
