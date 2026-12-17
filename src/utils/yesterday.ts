@@ -45,6 +45,7 @@ export function splitPastDay(data: WeatherResponse): {
         snowfall: dropHours(data.hourly.snowfall),
         weather_code: dropHours(data.hourly.weather_code),
         precipitation_probability: dropHours(data.hourly.precipitation_probability),
+        uv_index: dropHours(data.hourly.uv_index),
         is_day: dropHours(data.hourly.is_day),
       },
     },

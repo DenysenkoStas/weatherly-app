@@ -92,6 +92,7 @@ function forecast(place: Place) {
       snowfall: each(hours, 0),
       weather_code: each(hours, 3),
       precipitation_probability: each(hours, 5),
+      uv_index: each(hours, 0),
       is_day: each(hours, 0),
     },
     minutely_15: {

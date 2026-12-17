@@ -1,17 +1,19 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { WeatherDaily, WeatherHourly } from '../../types'
+import type { Units, WeatherDaily, WeatherHourly } from '../../types'
 import {
   getHourlyForDay,
   formatHourLabel,
+  getCityHour,
   getCurrentHourIndex,
+  getOutdoorTime,
   getChartPoints,
   getLinePath,
   getAreaPath,
   getBarHeights,
   getCompassIndex,
 } from '../../utils'
-import type { HourlyEntry } from '../../utils'
+import type { HourlyEntry, OutdoorReason } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
 import { DaySummary } from './DaySummary'
 import type { DaySummaryTranslations } from './DaySummary'
@@ -34,6 +36,8 @@ const CHART_MIN_RANGE: Record<Exclude<HourlyView, 'precipitation'>, number> = {
 // mm: the precipitation bars fill the chart from this amount up
 const PRECIPITATION_MIN_SCALE = 1
 const BAR_WIDTH = 24
+// Hours: a narrower mark of the best time has no room for the reason
+const OUTDOOR_REASON_HOURS = 3
 // Keep in sync with the edge-fade size: a selected day under the fade scrolls out of it
 const DAY_PICKER_FADE = 24
 
@@ -58,6 +62,8 @@ interface ForecastCardTranslations extends DaySummaryTranslations {
   forecast: string
   forecast_days: string
   hourly_forecast: string
+  outdoor: string
+  outdoor_reasons: Record<OutdoorReason, string>
   now: string
   precipitation_chance: string
   weather: Record<number, string>
@@ -68,6 +74,8 @@ interface ForecastCardProps {
   forecast: WeatherDaily
   hourly: WeatherHourly
   timezone: string
+  /** Units of the forecast */
+  units: Units
   selectedDayIndex: number
   onSelectDay: (index: number) => void
   t: ForecastCardTranslations
@@ -77,6 +85,7 @@ export function ForecastCard({
   forecast,
   hourly,
   timezone,
+  units,
   selectedDayIndex,
   onSelectDay,
   t,
@@ -96,6 +105,16 @@ export function ForecastCard({
   const dayLabel = selectedDayIndex === 0 ? t.today : t.days[selectedDateObj.getUTCDay()]
   const dateLabel = `${selectedDateObj.getUTCDate()} ${t.months[selectedDateObj.getUTCMonth()]}`
   const currentHourIndex = selectedDayIndex === 0 ? getCurrentHourIndex(hours, timezone) : null
+
+  const now = getCityHour(new Date(), timezone)
+  const outdoor = useMemo(
+    () => getOutdoorTime(hourly, { date: selectedDate, now, units }),
+    [hourly, selectedDate, now, units],
+  )
+  // Cells of the best hours: the first one and the one after the last
+  const outdoorStart = outdoor ? hours.findIndex(({ time }) => time === outdoor.start) : -1
+  const outdoorEnd = outdoor ? hours.findIndex(({ time }) => time === outdoor.end) : -1
+  const outdoorReason = outdoor && t.outdoor_reasons[outdoor.reason]
 
   const trackWidth = hours.length * HOUR_STEP - HOUR_CELL_GAP
   const values = useMemo(() => hours.map(getHourlyValue[view]), [hours, view])
@@ -160,7 +179,12 @@ export function ForecastCard({
     if (!container || hours.length === 0) return
 
     if (selectedDayIndex !== 0) {
-      container.scrollLeft = 0
+      // Other days start from midnight, unless the best hours would be out of sight
+      const width = (outdoorEnd - outdoorStart) * HOUR_STEP
+      const isHidden = outdoorEnd * HOUR_STEP > container.clientWidth
+      container.scrollLeft = isHidden
+        ? outdoorStart * HOUR_STEP - Math.max(0, (container.clientWidth - width) / 2)
+        : 0
       return
     }
 
@@ -176,7 +200,7 @@ export function ForecastCard({
       (container.clientWidth - cell.clientWidth) / 2
 
     container.scrollTo({ left: Math.max(0, target), behavior: 'auto' })
-  }, [selectedDayIndex, selectedDate, timezone, hours])
+  }, [selectedDayIndex, selectedDate, timezone, hours, outdoorStart, outdoorEnd])
 
   // Two weeks of days don't fit: bring the selected one fully into view, clear of the edge fade
   useLayoutEffect(() => {
@@ -303,6 +327,12 @@ export function ForecastCard({
 
           <DaySummary forecast={forecast} dayIndex={selectedDayIndex} t={t} />
 
+          {outdoor && (
+            <p className={styles.visuallyHidden}>
+              {`${t.outdoor}: ${formatHourLabel(outdoor.start, clock)}–${formatHourLabel(outdoor.end, clock)}, ${outdoorReason}`}
+            </p>
+          )}
+
           {/* Focusable, so the keyboard can scroll the hours with the arrow keys */}
           <div
             ref={hourlyScrollRef}
@@ -316,6 +346,17 @@ export function ForecastCard({
               className={styles.hourlyTrack}
               style={{ gridTemplateColumns: `repeat(${hours.length}, ${HOUR_CELL_WIDTH}px)` }}
             >
+              {outdoor && (
+                <div
+                  className={styles.outdoor}
+                  style={{ gridColumn: `${outdoorStart + 1} / ${outdoorEnd + 1}` }}
+                  aria-hidden
+                >
+                  {t.outdoor}
+                  {outdoorEnd - outdoorStart >= OUTDOOR_REASON_HOURS && ` · ${outdoorReason}`}
+                </div>
+              )}
+
               <div className={styles.chart} aria-hidden>
                 <svg
                   className={styles.chartSvg}
@@ -366,8 +407,9 @@ export function ForecastCard({
                   key={hour.time}
                   role="listitem"
                   aria-current={currentHourIndex === i ? 'time' : undefined}
+                  style={{ gridColumn: i + 1 }}
                   data-hour-index={i}
-                  className={`${styles.hourCell} ${currentHourIndex === i ? styles.hourCellCurrent : ''}`}
+                  className={`${styles.hourCell} ${currentHourIndex === i ? styles.hourCellCurrent : ''} ${i >= outdoorStart && i < outdoorEnd ? styles.hourCellOutdoor : ''}`}
                 >
                   <span className={styles.hourTime}>
                     {currentHourIndex === i && (

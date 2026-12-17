@@ -428,6 +428,7 @@ function App() {
                   forecast={forecast}
                   hourly={hourly}
                   timezone={timezone}
+                  units={shownUnits}
                   selectedDayIndex={selectedDayIndex}
                   onSelectDay={setSelectedDayIndex}
                   t={{ ...tWithUnits, weather: t.weather as Record<number, string> }}

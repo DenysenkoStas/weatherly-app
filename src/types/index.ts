@@ -118,6 +118,7 @@ export interface WeatherHourly {
   snowfall: (number | null)[]
   weather_code: number[]
   precipitation_probability: number[]
+  uv_index: (number | null)[]
   is_day: number[]
 }
 

@@ -136,6 +136,7 @@ export function useWeather(): UseWeatherReturn {
             'snowfall',
             'weather_code',
             'precipitation_probability',
+            'uv_index',
             'is_day',
           ].join(','),
         )

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { WeatherDaily, WeatherHourly } from '../../types'
 import { en } from '../../locales'
@@ -35,16 +35,18 @@ const hourly: WeatherHourly = {
   snowfall: hourlyTimes.map(() => 0),
   weather_code: hourlyTimes.map(() => 3),
   precipitation_probability: hourlyTimes.map(() => 0),
+  uv_index: hourlyTimes.map(() => 0),
   is_day: hourlyTimes.map(() => 1),
 }
 
-function Forecast() {
+function Forecast({ hours = hourly }: { hours?: WeatherHourly }) {
   const [selectedDayIndex, setSelectedDayIndex] = useState(0)
   return (
     <ForecastCard
       forecast={forecast}
-      hourly={hourly}
+      hourly={hours}
       timezone="UTC"
+      units={{ temperature: 'celsius', wind: 'ms' }}
       selectedDayIndex={selectedDayIndex}
       onSelectDay={setSelectedDayIndex}
       t={{ ...en, temp_unit: '°C', wind_unit: 'm/s' }}
@@ -60,6 +62,10 @@ describe('ForecastCard day tabs', () => {
   })
   afterAll(() => {
     Element.prototype.scrollTo = originalScrollTo
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('keeps a single tab in the Tab order', () => {
@@ -149,6 +155,43 @@ describe('ForecastCard day tabs', () => {
     // No sun, and values the model doesn't have are left out
     fireEvent.click(screen.getAllByRole('tab')[2])
     expect(items()).toEqual(['Polar night', 'Precipitation: 5 mm', 'Strongest wind: 9 m/s'])
+  })
+
+  it('marks the best hours to be outside of the selected day', () => {
+    vi.useFakeTimers({ now: new Date(`${days[0]}T06:00Z`), toFake: ['Date'] })
+    const time = days.flatMap((day) =>
+      Array.from({ length: 24 }, (_, hour) => `${day}T${String(hour).padStart(2, '0')}:00`),
+    )
+    const all = (value: number) => time.map(() => value)
+    const hours: WeatherHourly = {
+      time,
+      temperature_2m: all(20),
+      apparent_temperature: all(20),
+      wind_speed_10m: all(3),
+      wind_direction_10m: all(0),
+      wind_gusts_10m: all(5),
+      // Tomorrow it rains until noon
+      precipitation: time.map((hour) =>
+        hour > `${days[1]}T06:00` && hour <= `${days[1]}T12:00` ? 1 : 0,
+      ),
+      snowfall: all(0),
+      weather_code: all(3),
+      precipitation_probability: all(0),
+      uv_index: all(0),
+      is_day: all(1),
+    }
+    render(<Forecast hours={hours} />)
+    expect(screen.queryByText(/Best outdoors/)).toBeNull()
+
+    fireEvent.click(screen.getAllByRole('tab')[1])
+    expect(screen.getByText('Best outdoors: 13:00–21:00, stays dry')).toBeTruthy()
+    expect(screen.getByText('Best outdoors · stays dry')).toBeTruthy()
+    expect(
+      within(screen.getByRole('region', { name: en.hourly_forecast })).getAllByRole('listitem'),
+    ).toHaveLength(24)
+
+    fireEvent.click(screen.getAllByRole('tab')[2])
+    expect(screen.queryByText(/Best outdoors/)).toBeNull()
   })
 
   it('makes the hours a focusable list with the current hour marked', () => {

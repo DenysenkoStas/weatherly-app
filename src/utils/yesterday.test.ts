@@ -37,6 +37,7 @@ const response = {
     snowfall: [...yesterdayTemps, ...todayTemps],
     weather_code: [...yesterdayTemps, ...todayTemps],
     precipitation_probability: [...yesterdayTemps, ...todayTemps],
+    uv_index: [...yesterdayTemps, ...todayTemps],
     is_day: [...yesterdayTemps, ...todayTemps],
   },
 } as unknown as WeatherResponse
@@ -57,6 +58,7 @@ describe('splitPastDay', () => {
     expect(data.hourly.wind_speed_10m).toHaveLength(24)
     expect(data.hourly.wind_direction_10m).toHaveLength(24)
     expect(data.hourly.wind_gusts_10m).toHaveLength(24)
+    expect(data.hourly.uv_index).toEqual(todayTemps)
     expect(data.hourly.precipitation).toHaveLength(24)
     expect(data.hourly.snowfall).toHaveLength(24)
     expect(yesterday?.time).toHaveLength(24)

@@ -26,6 +26,7 @@ function getHourly(values: Values = {}, date = TODAY, temperature = 3): WeatherH
     snowfall: series('snowfall', 0),
     weather_code: series('weather_code', 3),
     precipitation_probability: series('precipitation_probability', 0),
+    uv_index: series('uv_index', 0),
     is_day: series('is_day', 1),
   }
 }

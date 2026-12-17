@@ -29,6 +29,7 @@ describe('getHourlyForDay', () => {
     snowfall: [0, 0, 0, 0],
     weather_code: [0, 1, 2, 3],
     precipitation_probability: [0, 10, 20, 30],
+    uv_index: [0, 0, 0, 0],
     is_day: [0, 0, 0, 1],
   }
 

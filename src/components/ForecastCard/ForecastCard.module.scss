@@ -128,7 +128,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0 0 16px;
+  padding: 0 0 4px;
   border-top: 1px solid var(--border);
 }
 
@@ -259,11 +259,28 @@
 .hourlyTrack {
   display: grid;
   flex: 0 0 auto;
-  grid-template-rows: 1fr auto;
+  // The chart, the hours, the caption of the best time outdoors
+  grid-template-rows: 1fr auto 18px;
   height: 100%;
   max-height: 400px;
   // Keep in sync with HOUR_CELL_WIDTH / HOUR_CELL_GAP in ForecastCard.tsx
   column-gap: 4px;
+}
+
+// Behind the best hours to be outside, with a caption under them
+.outdoor {
+  display: flex;
+  grid-row: 1 / -1;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  border-radius: 12px;
 }
 
 .chart {
@@ -338,7 +355,8 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 10px 0;
+  // The caption row below makes up for the bottom padding
+  padding: 10px 0 4px;
 }
 
 .hourCellCurrent .hourTime {
@@ -384,6 +402,18 @@
   font-size: 11px;
   font-weight: 500;
   color: var(--accent);
+}
+
+// The muted time and the blue chance fall short of 4.5:1 on the green
+.hourCellOutdoor {
+  .hourTime {
+    color: var(--text);
+  }
+
+  &.hourCellCurrent .hourTime,
+  .hourPrecip {
+    color: var(--accent-hover);
+  }
 }
 
 .hourPrecipPlaceholder {
