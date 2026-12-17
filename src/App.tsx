@@ -363,7 +363,7 @@ function App() {
 
           <main className={`${styles.layout}${showEmptyState ? ` ${styles.layoutEmpty}` : ''}`}>
             <div className={styles.main}>
-              {showWeatherSkeleton && <WeatherCardSkeleton showDetails={!isDesktop} />}
+              {showWeatherSkeleton && <WeatherCardSkeleton showDetails={!isDesktop} t={t} />}
 
               {error && (
                 <p className={styles.error} role="alert">
@@ -438,7 +438,7 @@ function App() {
 
             {isDesktop && (showWeatherSkeleton || showWeather) && (
               <div className={styles.wide}>
-                {showWeatherSkeleton && <WeatherDetailsSkeleton variant="card" />}
+                {showWeatherSkeleton && <WeatherDetailsSkeleton variant="card" t={t} />}
                 {showWeather && (
                   <WeatherDetails weather={weather} sun={sun} variant="card" t={tWithUnits} />
                 )}

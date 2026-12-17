@@ -8,7 +8,7 @@ A weather web app built with React and TypeScript. Search for a city or use your
 
 **Weather**
 
-- Current weather: temperature, feels like, humidity, wind speed and direction, pressure, UV index, precipitation
+- Current weather: temperature, feels like, humidity, wind speed, gusts and direction, pressure, UV index, visibility
 - Comparison with yesterday at the same hour ("3° colder than yesterday")
 - Today's high against the climate normal for the date (1991–2020), when it differs by 3°C or more
 - Rain and snow in the next 2 hours ("Rain expected around 14:15")

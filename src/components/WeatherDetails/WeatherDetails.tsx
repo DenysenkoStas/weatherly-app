@@ -8,16 +8,17 @@ import {
   getMoonPhase,
   getPolarState,
   getUvLevel,
+  getVisibility,
 } from '../../utils'
-import type { MoonPhase, PolarState, UvLevel } from '../../utils'
+import type { MoonPhase, PolarState, UvLevel, Visibility, VisibilityLevel } from '../../utils'
 import {
   barometerIcon,
   humidityIcon,
-  raindropIcon,
   sunriseIcon,
   sunsetIcon,
   thermometerIcon,
   uvIndexIcon,
+  visibilityIcon,
   windIcon,
 } from '../../utils/detailIcons'
 import { getMoonIcon } from '../../utils/wmoIcons'
@@ -36,8 +37,11 @@ export interface WeatherDetailsTranslations extends Record<PolarState, string> {
   pressure_unit: string
   uv_index: string
   uv_levels: Record<UvLevel, string>
-  precipitation_amount: string
-  precipitation_unit: string
+  visibility: string
+  visibility_units: Record<Visibility['unit'], string>
+  visibility_levels: Record<VisibilityLevel, string>
+  wind_gusts: string
+  wind_up_to: string
   directions: readonly string[]
   sunrise: string
   sunset: string
@@ -67,12 +71,10 @@ interface DetailProps {
   iconClassName?: string
   label: string
   value: ReactNode
-  hint?: string
-  // Show the hint next to the value instead of on its own line
-  inlineHint?: boolean
+  hint?: ReactNode
 }
 
-function Detail({ icon, iconClassName, label, value, hint, inlineHint = false }: DetailProps) {
+function Detail({ icon, iconClassName, label, value, hint }: DetailProps) {
   return (
     <div className={styles.detail}>
       <MeteoIcon
@@ -83,11 +85,8 @@ function Detail({ icon, iconClassName, label, value, hint, inlineHint = false }:
         height={36}
       />
       <span className={styles.label}>{label}</span>
-      <span className={styles.value}>
-        {value}
-        {hint && inlineHint && <span className={styles.hintInline}>{hint}</span>}
-      </span>
-      {hint && !inlineHint && <span className={styles.hint}>{hint}</span>}
+      <span className={styles.value}>{value}</span>
+      {hint && <span className={styles.hint}>{hint}</span>}
     </div>
   )
 }
@@ -96,6 +95,9 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
   const isCard = variant === 'card'
   const clock = useClock()
   const direction = t.directions[getCompassIndex(weather.wind_direction_10m)]
+  const wind = Math.round(weather.wind_speed_10m)
+  const gusts = Math.round(weather.wind_gusts_10m)
+  const visibility = getVisibility(weather.visibility)
   const uvLevel = getUvLevel(weather.uv_index)
   const polar = sun ? getPolarState(sun.daylightDuration) : null
   const daylightProgress = sun ? getDaylightProgress(sun.sunrise, sun.sunset, weather.time) : null
@@ -125,21 +127,14 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
     >
       <div className={styles.details}>
         <Detail
-          inlineHint={isCard}
           icon={thermometerIcon}
           label={t.feels_like}
           value={`${Math.round(weather.apparent_temperature)}${t.temp_unit}`}
         />
+        <Detail icon={humidityIcon} label={t.humidity} value={`${weather.relative_humidity_2m}%`} />
         <Detail
-          inlineHint={isCard}
-          icon={humidityIcon}
-          label={t.humidity}
-          value={`${weather.relative_humidity_2m}%`}
-        />
-        <Detail
-          inlineHint={isCard}
           icon={windIcon}
-          iconClassName={styles.windIcon}
+          iconClassName={styles.paleIcon}
           label={t.wind}
           value={
             <>
@@ -156,29 +151,42 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
               >
                 <path d="M12 20V4M6 10l6-6 6 6" />
               </svg>
-              {Math.round(weather.wind_speed_10m)} {t.wind_unit}
+              {wind} {t.wind_unit}
             </>
           }
-          hint={direction}
+          hint={
+            <>
+              {direction}
+              {gusts > wind && (
+                <>
+                  <span aria-hidden="true">
+                    , {t.wind_up_to.replace('{n}', String(gusts)).replaceAll(' ', '\u00a0')}
+                  </span>
+                  <span className={styles.visuallyHidden}>
+                    , {t.wind_gusts.replace('{n}', String(gusts))}
+                  </span>
+                </>
+              )}
+            </>
+          }
         />
         <Detail
-          inlineHint={isCard}
           icon={barometerIcon}
           label={t.pressure}
           value={`${Math.round(weather.pressure_msl)} ${t.pressure_unit}`}
         />
         <Detail
-          inlineHint={isCard}
           icon={uvIndexIcon}
           label={t.uv_index}
           value={Math.round(weather.uv_index)}
           hint={t.uv_levels[uvLevel]}
         />
         <Detail
-          inlineHint={isCard}
-          icon={raindropIcon}
-          label={t.precipitation_amount}
-          value={`${Number(weather.precipitation.toFixed(1))} ${t.precipitation_unit}`}
+          icon={visibilityIcon}
+          iconClassName={styles.paleIcon}
+          label={t.visibility}
+          value={`${visibility.value} ${t.visibility_units[visibility.unit]}`}
+          hint={t.visibility_levels[visibility.level]}
         />
       </div>
 

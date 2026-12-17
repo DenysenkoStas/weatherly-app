@@ -11,17 +11,18 @@ const weather: WeatherCurrent = {
   relative_humidity_2m: 80,
   wind_speed_10m: 5,
   wind_direction_10m: 225,
+  wind_gusts_10m: 9.4,
   pressure_msl: 1010,
-  precipitation: 0,
+  visibility: 13_700,
   uv_index: 0,
   is_day: 0,
   weather_code: 3,
 }
 
-function renderDetails(daylightDuration: number) {
+function renderDetails(daylightDuration: number, current: Partial<WeatherCurrent> = {}) {
   render(
     <WeatherDetails
-      weather={weather}
+      weather={{ ...weather, ...current }}
       sun={{ sunrise: '2026-12-17T07:40', sunset: '2026-12-17T16:30', daylightDuration }}
       t={{ ...en, temp_unit: '°C', wind_unit: 'm/s' }}
     />,
@@ -46,5 +47,31 @@ describe('WeatherDetails sun block', () => {
     expect(screen.getByText(label)).toBeTruthy()
     expect(screen.queryByText(en.sunrise)).toBeNull()
     expect(screen.queryByText(en.sunset)).toBeNull()
+  })
+})
+
+describe('WeatherDetails gusts and visibility', () => {
+  it('adds the gusts to the wind direction', () => {
+    renderDetails(31_800)
+
+    expect(screen.getByText(/up to\s9/)).toBeTruthy()
+    expect(screen.getByText(', gusts 9')).toBeTruthy()
+  })
+
+  it('leaves out gusts no stronger than the wind', () => {
+    renderDetails(31_800, { wind_gusts_10m: 5.3 })
+
+    expect(screen.queryByText(/up to/)).toBeNull()
+    expect(screen.queryByText(/gusts/)).toBeNull()
+  })
+
+  it.each([
+    [13_700, '14 km', 'good'],
+    [680, '700 m', 'poor'],
+  ] as const)('shows %i m of visibility as %s', (visibility, value, level) => {
+    renderDetails(31_800, { visibility })
+
+    expect(screen.getByText(value)).toBeTruthy()
+    expect(screen.getByText(en.visibility_levels[level])).toBeTruthy()
   })
 })

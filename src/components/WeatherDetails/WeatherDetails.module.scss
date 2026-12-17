@@ -10,15 +10,14 @@
   align-items: center;
   gap: 24px;
   margin-top: 16px;
-  padding: 20px 24px;
+  padding: 16px 24px;
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--card-shadow);
 
-  // Columns as wide as their content, so labels stay on one line; hints sit next to values,
-  // so every tile is three rows (icon, label, value) and the block is centred evenly
+  // Columns as wide as their content, so labels stay on one line
   .details {
     flex: 1;
     grid-template-columns: repeat(6, auto);
@@ -28,13 +27,8 @@
     border-top: none;
   }
 
-  .detail {
-    grid-row: span 3;
-    row-gap: 4px;
-
-    &:nth-child(n + 4) {
-      margin-top: 0;
-    }
+  .detail:nth-child(n + 4) {
+    margin-top: 0;
   }
 
   .label {
@@ -56,7 +50,8 @@
 
 .details {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  // min-content: a value that can't wrap ("45 km/h") takes room from its neighbours
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   row-gap: 0;
   column-gap: 8px;
   padding-top: 16px;
@@ -86,8 +81,8 @@
   filter: var(--icon-filter);
 }
 
-// The wind lines are near-white: darken them on the white card of the light theme
-:global([data-theme='light']) .windIcon {
+// The wind and mist lines are near-white: darken them on the white card of the light theme
+:global([data-theme='light']) .paleIcon {
   filter: var(--icon-filter) brightness(0.5);
 }
 
@@ -145,12 +140,6 @@
 
 .visuallyHidden {
   @include visually-hidden;
-}
-
-.hintInline {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--text-muted);
 }
 
 .windArrow {

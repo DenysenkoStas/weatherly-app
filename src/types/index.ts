@@ -80,8 +80,10 @@ export interface WeatherCurrent {
   relative_humidity_2m: number
   wind_speed_10m: number
   wind_direction_10m: number
+  wind_gusts_10m: number
   pressure_msl: number
-  precipitation: number
+  /** Meters */
+  visibility: number
   uv_index: number
   is_day: number
   weather_code: number

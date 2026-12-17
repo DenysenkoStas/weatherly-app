@@ -8,6 +8,8 @@ import barometerAnimated from '@meteocons/svg/fill/barometer.svg?url'
 import barometerStill from '@meteocons/svg-static/fill/barometer.svg?url'
 import uvIndexAnimated from '@meteocons/svg/fill/uv-index.svg?raw'
 import uvIndexStill from '@meteocons/svg-static/fill/uv-index.svg?raw'
+import mistAnimated from '@meteocons/svg/fill/mist.svg?url'
+import mistStill from '@meteocons/svg-static/fill/mist.svg?url'
 import raindropAnimated from '@meteocons/svg/fill/raindrop.svg?url'
 import raindropStill from '@meteocons/svg-static/fill/raindrop.svg?url'
 import sunriseAnimated from '@meteocons/svg/fill/sunrise.svg?raw'
@@ -24,6 +26,7 @@ export const thermometerIcon: IconSources = {
 export const humidityIcon: IconSources = { animated: humidityAnimated, still: humidityStill }
 export const windIcon: IconSources = { animated: windAnimated, still: windStill }
 export const barometerIcon: IconSources = { animated: barometerAnimated, still: barometerStill }
+export const visibilityIcon: IconSources = { animated: mistAnimated, still: mistStill }
 export const raindropIcon: IconSources = { animated: raindropAnimated, still: raindropStill }
 export const uvIndexIcon: IconSources = {
   animated: withVisibleDetails(uvIndexAnimated),
