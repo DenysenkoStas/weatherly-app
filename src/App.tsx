@@ -27,6 +27,7 @@ import { SettingsMenu } from './components/SettingsMenu'
 import { SunIcon, MoonIcon, LocationIcon } from './components/ThemeIcons'
 import { useFavorites, makeFavoriteId } from './hooks/useFavorites'
 import { useFavoritesWeather } from './hooks/useFavoritesWeather'
+import { useRecentCities } from './hooks/useRecentCities'
 import { useNormalHigh } from './hooks/useNormalHigh'
 import { useShare } from './hooks/useShare'
 import type { Coords, FavoriteCity, GeoResult } from './types'
@@ -42,6 +43,8 @@ import {
   withLocationParams,
 } from './utils'
 import styles from './App.module.scss'
+
+const MAX_RECENT_SHOWN = 5
 
 function App() {
   // On start: a city from the link, then the last viewed city, then geolocation
@@ -81,6 +84,7 @@ function App() {
   const { cityName, fetchCityName } = useReverseGeocoding(language)
   const { airQuality, loading: airQualityLoading, fetch: fetchAirQuality } = useAirQuality()
   const { favorites, isFavorite, toggleFavorite, removeFavorite, reorderFavorites } = useFavorites()
+  const { recentCities, addRecentCity, clearRecentCities } = useRecentCities()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
 
   const [selectedCoords, setSelectedCoords] = useState<Coords | null>(initialLocation)
@@ -151,14 +155,27 @@ function App() {
   const handleSelectCity = useCallback(
     (city: GeoResult) => {
       reset()
+      addRecentCity(city)
       setSelectedCoords({ lat: city.latitude, lon: city.longitude })
     },
-    [reset],
+    [reset, addRecentCity],
   )
 
   const currentFavoriteId = displayCoords
     ? makeFavoriteId(displayCoords.lat, displayCoords.lon)
     : null
+
+  // The city on screen and the favorites next to the search are already at hand
+  const shownRecentCities = useMemo(
+    () =>
+      recentCities
+        .filter((city) => {
+          const id = makeFavoriteId(city.latitude, city.longitude)
+          return id !== currentFavoriteId && !isFavorite(id)
+        })
+        .slice(0, MAX_RECENT_SHOWN),
+    [recentCities, currentFavoriteId, isFavorite],
+  )
 
   const handleToggleFavorite = useCallback(() => {
     if (!displayCoords || !cityName) return
@@ -274,6 +291,10 @@ function App() {
                 searchError={geoError}
                 searchErrorMessage={searchErrorMessage}
                 resultsMessage={t.cities_found}
+                recentCities={shownRecentCities}
+                onClearRecent={clearRecentCities}
+                recentLabel={t.recent_cities}
+                clearRecentLabel={t.clear_recent}
               />
             </div>
             <div className={styles.headerFavorites}>

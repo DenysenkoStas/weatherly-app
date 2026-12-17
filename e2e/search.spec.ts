@@ -23,3 +23,27 @@ test('says so when no city is found', async ({ page }) => {
 
   await expect(page.getByText('Місто не знайдено').first()).toBeVisible()
 })
+
+test('offers the recent cities in the empty field', async ({ page }) => {
+  await page.goto('./')
+  const search = page.getByRole('combobox', { name: 'Пошук міста...' })
+  for (const name of ['Полтава', 'Київ']) {
+    await search.fill(name)
+    await page.getByRole('option', { name: new RegExp(name) }).click()
+    await expect(page.getByRole('heading', { name })).toBeVisible()
+  }
+
+  await page.reload()
+  await search.click()
+  // Kyiv is on screen, so only the previous city is offered
+  const recent = page.getByRole('listbox', { name: 'Нещодавні' })
+  await expect(recent.getByRole('option')).toHaveCount(1)
+  await recent.getByRole('option', { name: /Полтава/ }).click()
+  await expect(page.getByRole('heading', { name: 'Полтава' })).toBeVisible()
+  await expect(recent).toBeHidden()
+
+  await search.click()
+  await page.getByRole('button', { name: 'Очистити' }).click()
+  await expect(recent).toBeHidden()
+  await expect(search).toBeFocused()
+})

@@ -33,6 +33,8 @@ export const en = {
   appName: 'Weatherly',
   cities_found: 'Cities found: {n}',
   searchPlaceholder: 'Search city...',
+  recent_cities: 'Recent',
+  clear_recent: 'Clear',
   language: 'EN',
   language_switch: 'Language: EN. Switch to Ukrainian',
   theme_light: 'Switch to light theme',

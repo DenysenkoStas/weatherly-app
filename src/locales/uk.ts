@@ -33,6 +33,8 @@ export const uk = {
   appName: 'Weatherly',
   cities_found: 'Знайдено міст: {n}',
   searchPlaceholder: 'Пошук міста...',
+  recent_cities: 'Нещодавні',
+  clear_recent: 'Очистити',
   language: 'UA',
   language_switch: 'Мова: UA. Перемкнути на англійську',
   theme_light: 'Увімкнути світлу тему',

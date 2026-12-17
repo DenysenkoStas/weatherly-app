@@ -14,6 +14,11 @@ interface SearchBarProps {
   searchErrorMessage?: string
   // Screen reader message with the number of results, `{n}` is replaced
   resultsMessage: string
+  /** Offered while the field is empty */
+  recentCities: GeoResult[]
+  onClearRecent: () => void
+  recentLabel: string
+  clearRecentLabel: string
 }
 
 export function SearchBar({
@@ -26,26 +31,34 @@ export function SearchBar({
   searchError,
   searchErrorMessage,
   resultsMessage,
+  recentCities,
+  onClearRecent,
+  recentLabel,
+  clearRecentLabel,
 }: SearchBarProps) {
   const inputId = useId()
   const listboxId = useId()
   const [value, setValue] = useState('')
   const [activeIndex, setActiveIndex] = useState(-1)
-  const [isDropdownDismissed, setIsDropdownDismissed] = useState(false)
+  // Opens on focus and typing, closes on a choice, Escape or leaving the field
+  const [isExpanded, setIsExpanded] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const inputWrapRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const onSearchRef = useRef(onSearch)
 
   const showEmptyState = !!searchError && !!searchErrorMessage && !loading
-  const hasDropdownContent = loading || results.length > 0 || showEmptyState
-  const isDropdownOpen = !isDropdownDismissed && !!value.trim() && hasDropdownContent
+  const isBlank = !value.trim()
+  const options = isBlank ? recentCities : results
+  const isDropdownOpen =
+    isExpanded && (options.length > 0 || (!isBlank && (loading || showEmptyState)))
   let status = ''
-  if (isDropdownOpen && !loading) {
+  if (isDropdownOpen && !isBlank && !loading) {
     if (results.length > 0) status = resultsMessage.replace('{n}', String(results.length))
     else if (showEmptyState) status = searchErrorMessage ?? ''
   }
   const activeOptionId =
-    activeIndex >= 0 && results[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined
+    activeIndex >= 0 && options[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined
 
   useEffect(() => {
     onSearchRef.current = onSearch
@@ -69,7 +82,7 @@ export function SearchBar({
 
     const handlePointerDown = (event: MouseEvent) => {
       if (!inputWrapRef.current?.contains(event.target as Node)) {
-        setIsDropdownDismissed(true)
+        setIsExpanded(false)
       }
     }
 
@@ -82,7 +95,7 @@ export function SearchBar({
 
   const handleSelect = useCallback(
     (city: GeoResult) => {
-      setIsDropdownDismissed(true)
+      setIsExpanded(false)
       setActiveIndex(-1)
       setValue('')
       onReset()
@@ -95,36 +108,56 @@ export function SearchBar({
     const next = event.target.value
     setValue(next)
     setActiveIndex(-1)
-    setIsDropdownDismissed(false)
+    setIsExpanded(true)
 
     if (!next.trim()) onReset()
   }
 
-  const handleFocus = () => {
-    if (value.trim() && hasDropdownContent) setIsDropdownDismissed(false)
+  const expand = () => setIsExpanded(true)
+
+  const handleBlur = (event: React.FocusEvent) => {
+    if (inputWrapRef.current?.contains(event.relatedTarget)) return
+    setIsExpanded(false)
+    setActiveIndex(-1)
+  }
+
+  const handleClearRecent = () => {
+    setActiveIndex(-1)
+    onClearRecent()
+    // The focused button is about to disappear together with the list
+    inputRef.current?.focus()
+  }
+
+  // Also from the button in the list: the focus goes back to the field
+  const handleEscape = (event: React.KeyboardEvent) => {
+    if (event.key !== 'Escape') return
+    inputRef.current?.focus()
+    setIsExpanded(false)
+    setActiveIndex(-1)
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') {
-      setIsDropdownDismissed(true)
+    if (!isDropdownOpen && event.key === 'ArrowDown') {
+      event.preventDefault()
+      setIsExpanded(true)
       return
     }
 
-    if (!isDropdownOpen || results.length === 0) return
+    if (!isDropdownOpen || options.length === 0) return
 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault()
-        setActiveIndex((index) => (index < results.length - 1 ? index + 1 : 0))
+        setActiveIndex((index) => (index < options.length - 1 ? index + 1 : 0))
         break
       case 'ArrowUp':
         event.preventDefault()
-        setActiveIndex((index) => (index > 0 ? index - 1 : results.length - 1))
+        setActiveIndex((index) => (index > 0 ? index - 1 : options.length - 1))
         break
       case 'Enter':
         if (activeIndex >= 0) {
           event.preventDefault()
-          handleSelect(results[activeIndex])
+          handleSelect(options[activeIndex])
         }
         break
     }
@@ -132,8 +165,14 @@ export function SearchBar({
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.inputWrap} ref={inputWrapRef}>
+      <div
+        className={styles.inputWrap}
+        ref={inputWrapRef}
+        onBlur={handleBlur}
+        onKeyDown={handleEscape}
+      >
         <input
+          ref={inputRef}
           id={inputId}
           name="city-search"
           className={`${styles.input}${loading ? ` ${styles.inputLoading}` : ''}`}
@@ -146,23 +185,33 @@ export function SearchBar({
           aria-autocomplete="list"
           aria-haspopup="listbox"
           aria-expanded={isDropdownOpen}
-          aria-controls={isDropdownOpen && results.length > 0 ? listboxId : undefined}
+          aria-controls={isDropdownOpen && options.length > 0 ? listboxId : undefined}
           aria-activedescendant={isDropdownOpen ? activeOptionId : undefined}
           autoComplete="off"
           onChange={handleChange}
-          onFocus={handleFocus}
+          onFocus={expand}
+          onClick={expand}
           onKeyDown={handleKeyDown}
         />
         {loading && <span className={styles.spinner} aria-hidden="true" />}
         {isDropdownOpen && (
           <CityList
             listboxId={listboxId}
-            results={results}
+            results={options}
             activeIndex={activeIndex}
             onHighlight={setActiveIndex}
             onSelect={handleSelect}
-            emptyMessage={showEmptyState ? searchErrorMessage : undefined}
+            emptyMessage={!isBlank && showEmptyState ? searchErrorMessage : undefined}
             emptyMessageVariant={searchError === 'fetch_failed' ? 'error' : 'muted'}
+            heading={
+              isBlank
+                ? {
+                    title: recentLabel,
+                    clearLabel: clearRecentLabel,
+                    onClear: handleClearRecent,
+                  }
+                : undefined
+            }
           />
         )}
       </div>
