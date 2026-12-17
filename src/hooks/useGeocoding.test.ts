@@ -33,7 +33,35 @@ describe('useGeocoding', () => {
     const url = new URL(String(fetchMock.mock.calls[0][0]))
     expect(url.searchParams.get('name')).toBe('Полтава')
     expect(url.searchParams.get('language')).toBe('uk')
-    expect(url.searchParams.get('count')).toBe('5')
+    expect(url.searchParams.get('count')).toBe('10')
+  })
+
+  it('searches for the Latin spelling of a Ukrainian name too', async () => {
+    const answers: Record<string, GeoResult[]> = {
+      Калашники: [{ ...poltava, id: 1, name: 'Kalashniki', country_code: 'RU' }],
+      kalashnyky: [{ ...poltava, id: 2, name: 'Kalashnyky' }],
+    }
+    const fetchMock = vi.fn(async (url: URL) => ({
+      ok: true,
+      json: async () => ({ results: answers[url.searchParams.get('name') ?? ''] }),
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { result } = renderHook(() => useGeocoding('uk'))
+
+    await act(() => result.current.search('Калашники'))
+
+    expect(result.current.results.map(({ id }) => id)).toEqual([2, 1])
+  })
+
+  it('asks once for a Latin name and shows up to five places', async () => {
+    const results = Array.from({ length: 10 }, (_, id) => ({ ...poltava, id }))
+    const fetchMock = mockFetchResponse({ results })
+    const { result } = renderHook(() => useGeocoding('en'))
+
+    await act(() => result.current.search('Poltava'))
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(result.current.results.map(({ id }) => id)).toEqual([0, 1, 2, 3, 4])
   })
 
   it('sets city_not_found when the API returns an empty list', async () => {
@@ -110,7 +138,7 @@ describe('useGeocoding', () => {
     const fetchMock = vi
       .fn()
       .mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)))
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ results: [kyiv] }) })
+      .mockResolvedValue({ ok: true, json: async () => ({ results: [kyiv] }) })
     vi.stubGlobal('fetch', fetchMock)
     const { result } = renderHook(() => useGeocoding('uk'))
 

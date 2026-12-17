@@ -52,6 +52,7 @@ export interface GeoResult {
   admin1?: string
   latitude: number
   longitude: number
+  population?: number
 }
 
 export interface GeoResponse {
