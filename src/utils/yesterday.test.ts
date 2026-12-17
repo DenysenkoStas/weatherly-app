@@ -21,6 +21,10 @@ const response = {
     sunset: ['c', 'd'],
     daylight_duration: [10, 20],
     precipitation_probability_max: [5, null],
+    uv_index_max: [1, 2],
+    precipitation_sum: [3, 4],
+    wind_speed_10m_max: [5, 6],
+    wind_gusts_10m_max: [7, 8],
   },
   hourly: {
     time: [...hours('2026-11-22', yesterdayTemps), ...hours('2026-11-23', todayTemps)],
@@ -41,6 +45,10 @@ describe('splitPastDay', () => {
 
     expect(data.daily.time).toEqual(['2026-11-23'])
     expect(data.daily.precipitation_probability_max).toEqual([null])
+    expect(data.daily.uv_index_max).toEqual([2])
+    expect(data.daily.precipitation_sum).toEqual([4])
+    expect(data.daily.wind_speed_10m_max).toEqual([6])
+    expect(data.daily.wind_gusts_10m_max).toEqual([8])
     expect(data.hourly.time[0]).toBe('2026-11-23T00:00')
     expect(data.hourly.temperature_2m).toHaveLength(24)
     expect(data.hourly.apparent_temperature[0]).toBe(100)

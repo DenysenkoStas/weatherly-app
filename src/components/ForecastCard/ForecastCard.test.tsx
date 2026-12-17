@@ -14,8 +14,12 @@ const forecast: WeatherDaily = {
   temperature_2m_min: [-1, -2, -3],
   sunrise: days.map((day) => `${day}T07:40`),
   sunset: days.map((day) => `${day}T16:30`),
-  daylight_duration: [31000, 30900, 30800],
+  daylight_duration: [31000, 30900, 0],
   precipitation_probability_max: [0, 10, 80],
+  uv_index_max: [1.2, 3.4, null],
+  precipitation_sum: [0, 2.35, 5],
+  wind_speed_10m_max: [4, 7.2, 9],
+  wind_gusts_10m_max: [9, 14.4, null],
 }
 
 const hourlyTimes = days.flatMap((day) => [`${day}T12:00`, `${day}T13:00`])
@@ -116,6 +120,33 @@ describe('ForecastCard day tabs', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: en.hourly_views.precipitation }))
     expect(values()[1]).toContain('0.4 mm')
+  })
+
+  it('sums up the selected day', () => {
+    render(<Forecast />)
+    const items = () =>
+      within(screen.getByRole('list', { name: en.day_summary }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+
+    expect(items()).toEqual([
+      'Sunrise 07:40 – , Sunset 16:30',
+      'UV 1, low',
+      'Precipitation: 0 mm',
+      'Strongest wind: 4 m/s, gusts 9',
+    ])
+
+    fireEvent.click(screen.getAllByRole('tab')[1])
+    expect(items()).toEqual([
+      'Sunrise 07:40 – , Sunset 16:30',
+      'UV 3, moderate',
+      'Precipitation: 2.4 mm',
+      'Strongest wind: 7 m/s, gusts 14',
+    ])
+
+    // No sun, and values the model doesn't have are left out
+    fireEvent.click(screen.getAllByRole('tab')[2])
+    expect(items()).toEqual(['Polar night', 'Precipitation: 5 mm', 'Strongest wind: 9 m/s'])
   })
 
   it('makes the hours a focusable list with the current hour marked', () => {

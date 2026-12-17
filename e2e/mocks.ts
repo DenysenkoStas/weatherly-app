@@ -76,6 +76,10 @@ function forecast(place: Place) {
       sunset: days.map((d) => `${date(d)}T16:00`),
       daylight_duration: each(days, 32_400),
       precipitation_probability_max: each(days, 5),
+      uv_index_max: each(days, 1),
+      precipitation_sum: each(days, 0),
+      wind_speed_10m_max: each(days, 3),
+      wind_gusts_10m_max: each(days, 8),
     },
     hourly: {
       time: hours.map(format),

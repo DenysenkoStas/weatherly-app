@@ -29,6 +29,10 @@ export function splitPastDay(data: WeatherResponse): {
         sunset: dropDay(data.daily.sunset),
         daylight_duration: dropDay(data.daily.daylight_duration),
         precipitation_probability_max: dropDay(data.daily.precipitation_probability_max),
+        uv_index_max: dropDay(data.daily.uv_index_max),
+        precipitation_sum: dropDay(data.daily.precipitation_sum),
+        wind_speed_10m_max: dropDay(data.daily.wind_speed_10m_max),
+        wind_gusts_10m_max: dropDay(data.daily.wind_gusts_10m_max),
       },
       hourly: {
         time: dropHours(data.hourly.time),

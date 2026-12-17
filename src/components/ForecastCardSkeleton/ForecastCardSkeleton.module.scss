@@ -114,13 +114,36 @@
   height: 14px;
 }
 
+// The real header's bottom padding above, 24px rows and the summary's own 6px below
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 10px;
+  padding-bottom: 6px;
+
+  @media (min-width: $desktop) {
+    display: flex;
+    justify-content: flex-start;
+    column-gap: 16px;
+  }
+}
+
+.summaryItem {
+  @include bone;
+
+  margin-block: 5px;
+  width: 112px;
+  height: 14px;
+}
+
 .chart {
   @include bone;
 
   display: none;
   flex: 1;
-  // The heading's bottom padding (10px) plus the chart's own top margin (8px)
-  margin-top: 18px;
+  margin-top: 8px;
   min-height: 96px;
   border-radius: 8px;
 
@@ -132,13 +155,7 @@
 .hours {
   display: flex;
   gap: 4px;
-  margin-top: 10px;
   overflow: hidden;
-
-  // Under the chart
-  @media (min-width: $desktop) {
-    margin-top: 0;
-  }
 
   // The real hours always overflow: with a mouse their thin scrollbar takes 10px
   @media (hover: hover) and (pointer: fine) {

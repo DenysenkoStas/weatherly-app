@@ -9,7 +9,7 @@ import type {
   WeatherMinutely15,
   YesterdayHourly,
 } from '../types'
-import { splitPastDay } from '../utils'
+import { dropIncompleteDays, splitPastDay } from '../utils'
 
 const WEATHER_API = 'https://api.open-meteo.com/v1/forecast'
 // The current 15-minute step and 2 hours after it
@@ -73,7 +73,7 @@ export function useWeather(): UseWeatherReturn {
 
       // The response includes yesterday: split it off the forecast
       const show = (raw: WeatherResponse, at: Date, cached: boolean) => {
-        const { data, yesterday: pastDay } = splitPastDay(raw)
+        const { data, yesterday: pastDay } = splitPastDay(dropIncompleteDays(raw))
         setYesterday(pastDay)
         setWeather(data.current)
         setForecast(data.daily)
@@ -110,7 +110,19 @@ export function useWeather(): UseWeatherReturn {
         )
         url.searchParams.set(
           'daily',
-          'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,precipitation_probability_max',
+          [
+            'weather_code',
+            'temperature_2m_max',
+            'temperature_2m_min',
+            'sunrise',
+            'sunset',
+            'daylight_duration',
+            'precipitation_probability_max',
+            'uv_index_max',
+            'precipitation_sum',
+            'wind_speed_10m_max',
+            'wind_gusts_10m_max',
+          ].join(','),
         )
         url.searchParams.set(
           'hourly',

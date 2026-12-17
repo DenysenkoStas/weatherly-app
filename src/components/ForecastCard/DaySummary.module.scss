@@ -1,0 +1,58 @@
+@use '../../styles/breakpoints' as *;
+@use '../../styles/a11y' as *;
+
+// Two by two; on desktop, where the card is wide enough, all in one row.
+// The longest labels (km/h on a 320px screen, extreme UV with a 12-hour clock) may wrap.
+// ForecastCardSkeleton keeps the usual height
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0 16px 6px;
+  list-style: none;
+
+  @media (min-width: $desktop) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    column-gap: 16px;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-heading);
+
+  @media (max-width: 400px) {
+    font-size: 12px;
+  }
+}
+
+.icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  filter: var(--icon-filter);
+}
+
+// The wind lines are near-white: darken them on the white card of the light theme
+:global([data-theme='light']) .windIcon {
+  filter: var(--icon-filter) brightness(0.5);
+}
+
+.note {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}

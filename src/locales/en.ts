@@ -156,6 +156,12 @@ export const en = {
   today: 'Today',
   forecast_days: 'Forecast days',
   forecast: 'Forecast',
+  day_summary: 'Day summary',
+  uv_short: 'UV',
+  max_wind: 'Strongest wind',
+  wind_gusts: 'gusts {n}',
+  polar_day: 'Polar day',
+  polar_night: 'Polar night',
   hourly_forecast: 'Hourly forecast',
   hourly_view: 'Hourly view',
   hourly_views: {

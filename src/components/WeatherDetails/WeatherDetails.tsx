@@ -1,19 +1,3 @@
-import thermometerAnimated from '@meteocons/svg/fill/thermometer.svg?url'
-import thermometerStill from '@meteocons/svg-static/fill/thermometer.svg?url'
-import humidityAnimated from '@meteocons/svg/fill/humidity.svg?url'
-import humidityStill from '@meteocons/svg-static/fill/humidity.svg?url'
-import windAnimated from '@meteocons/svg/fill/wind.svg?url'
-import windStill from '@meteocons/svg-static/fill/wind.svg?url'
-import barometerAnimated from '@meteocons/svg/fill/barometer.svg?url'
-import barometerStill from '@meteocons/svg-static/fill/barometer.svg?url'
-import uvIndexAnimated from '@meteocons/svg/fill/uv-index.svg?raw'
-import uvIndexStill from '@meteocons/svg-static/fill/uv-index.svg?raw'
-import raindropAnimated from '@meteocons/svg/fill/raindrop.svg?url'
-import raindropStill from '@meteocons/svg-static/fill/raindrop.svg?url'
-import sunriseAnimated from '@meteocons/svg/fill/sunrise.svg?raw'
-import sunriseStill from '@meteocons/svg-static/fill/sunrise.svg?raw'
-import sunsetAnimated from '@meteocons/svg/fill/sunset.svg?raw'
-import sunsetStill from '@meteocons/svg-static/fill/sunset.svg?raw'
 import type { ReactNode } from 'react'
 import type { IconSources, WeatherCurrent } from '../../types'
 import {
@@ -23,31 +7,22 @@ import {
   getDaylightProgress,
   getMoonPhase,
   getUvLevel,
-  withVisibleDetails,
 } from '../../utils'
 import type { MoonPhase, UvLevel } from '../../utils'
+import {
+  barometerIcon,
+  humidityIcon,
+  raindropIcon,
+  sunriseIcon,
+  sunsetIcon,
+  thermometerIcon,
+  uvIndexIcon,
+  windIcon,
+} from '../../utils/detailIcons'
 import { getMoonIcon } from '../../utils/wmoIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './WeatherDetails.module.scss'
-
-const thermometerIcon: IconSources = { animated: thermometerAnimated, still: thermometerStill }
-const humidityIcon: IconSources = { animated: humidityAnimated, still: humidityStill }
-const windIcon: IconSources = { animated: windAnimated, still: windStill }
-const barometerIcon: IconSources = { animated: barometerAnimated, still: barometerStill }
-const raindropIcon: IconSources = { animated: raindropAnimated, still: raindropStill }
-const uvIndexIcon: IconSources = {
-  animated: withVisibleDetails(uvIndexAnimated),
-  still: withVisibleDetails(uvIndexStill),
-}
-const sunriseIcon: IconSources = {
-  animated: withVisibleDetails(sunriseAnimated),
-  still: withVisibleDetails(sunriseStill),
-}
-const sunsetIcon: IconSources = {
-  animated: withVisibleDetails(sunsetAnimated),
-  still: withVisibleDetails(sunsetStill),
-}
 
 export interface WeatherDetailsTranslations {
   weather_details: string

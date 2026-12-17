@@ -82,6 +82,11 @@ export interface WeatherDaily {
   daylight_duration: number[]
   // null when the model has no probability for that day
   precipitation_probability_max: (number | null)[]
+  uv_index_max: (number | null)[]
+  // mm of water, snow included
+  precipitation_sum: (number | null)[]
+  wind_speed_10m_max: (number | null)[]
+  wind_gusts_10m_max: (number | null)[]
 }
 
 export interface WeatherHourly {

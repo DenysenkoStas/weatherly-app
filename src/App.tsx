@@ -95,7 +95,8 @@ function App() {
     setDaySelection({ locationKey, index: 0 })
   }
 
-  const selectedDayIndex = daySelection.index
+  // A refresh may bring fewer days than were on screen
+  const selectedDayIndex = Math.min(daySelection.index, (forecast?.time.length ?? 1) - 1)
   const setSelectedDayIndex = useCallback((index: number) => {
     setDaySelection((prev) => ({ ...prev, index }))
   }, [])

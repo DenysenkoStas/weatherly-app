@@ -13,6 +13,8 @@ import {
 } from '../../utils'
 import type { HourlyEntry } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
+import { DaySummary } from './DaySummary'
+import type { DaySummaryTranslations } from './DaySummary'
 import { MeteoIcon } from '../MeteoIcon'
 import { getWeatherLabel } from '../../utils'
 import { useHorizontalScroll } from '../../hooks/useHorizontalScroll'
@@ -45,13 +47,11 @@ const getHourlyValue: Record<HourlyView, (hour: HourlyEntry) => number> = {
   precipitation: (hour) => hour.precipitation,
 }
 
-interface ForecastCardTranslations {
+interface ForecastCardTranslations extends DaySummaryTranslations {
   days: readonly string[]
   months: readonly string[]
   today: string
   temp_unit: string
-  wind_unit: string
-  precipitation_unit: string
   directions: readonly string[]
   hourly_view: string
   hourly_views: Record<HourlyView, string>
@@ -300,6 +300,8 @@ export function ForecastCard({
               ))}
             </fieldset>
           </div>
+
+          <DaySummary forecast={forecast} dayIndex={selectedDayIndex} t={t} />
 
           {/* Focusable, so the keyboard can scroll the hours with the arrow keys */}
           <div

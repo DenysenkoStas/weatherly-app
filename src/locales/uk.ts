@@ -156,6 +156,12 @@ export const uk = {
   today: 'Сьогодні',
   forecast_days: 'Дні прогнозу',
   forecast: 'Прогноз',
+  day_summary: 'Підсумок дня',
+  uv_short: 'UV',
+  max_wind: 'Найсильніший вітер',
+  wind_gusts: 'пориви {n}',
+  polar_day: 'Полярний день',
+  polar_night: 'Полярна ніч',
   hourly_forecast: 'Погодинний прогноз',
   hourly_view: 'Показник по годинах',
   hourly_views: {

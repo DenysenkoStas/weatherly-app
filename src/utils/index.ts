@@ -11,6 +11,7 @@ export type { AqiLevel, PollenLevel, PollenReading, PollenType } from './airQual
 export { moveItem } from './moveItem'
 export { compareWithYesterday, splitPastDay } from './yesterday'
 export type { YesterdayComparison } from './yesterday'
+export { dropIncompleteDays } from './incompleteDays'
 export { getNowcast } from './nowcast'
 export type { Nowcast, NowcastKind, PrecipitationType } from './nowcast'
 export { getMoonPhase } from './moon'

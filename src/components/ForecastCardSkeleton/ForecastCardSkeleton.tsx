@@ -2,6 +2,7 @@ import styles from './ForecastCardSkeleton.module.scss'
 
 const DAYS = 7
 const HOURS = 12
+const SUMMARY_ITEMS = 4
 
 export function ForecastCardSkeleton() {
   return (
@@ -21,6 +22,11 @@ export function ForecastCardSkeleton() {
         <div className={styles.header}>
           <div className={styles.heading} />
           <div className={styles.views} />
+        </div>
+        <div className={styles.summary}>
+          {Array.from({ length: SUMMARY_ITEMS }, (_, i) => (
+            <div key={i} className={styles.summaryItem} />
+          ))}
         </div>
         <div className={styles.chart} />
         <div className={styles.hours}>
