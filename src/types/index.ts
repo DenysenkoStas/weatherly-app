@@ -37,6 +37,13 @@ export interface AirQualityResponse {
   current: AirQualityCurrent
 }
 
+/** One place and period of the weather archive */
+export interface ArchiveResponse {
+  daily: {
+    temperature_2m_max: (number | null)[]
+  }
+}
+
 export interface FavoriteCity {
   id: string
   name: string

@@ -90,6 +90,9 @@ export const uk = {
   warmer_than_yesterday: 'На {n}° тепліше, ніж учора',
   same_as_yesterday: 'Так само, як учора',
   yesterday_at: 'Учора о {time} було {temp}',
+  colder_than_normal: 'Сьогодні на {n}° холодніше за норму',
+  warmer_than_normal: 'Сьогодні на {n}° тепліше за норму',
+  normal_high: 'Удень до {high}, зазвичай {normal}',
   nowcast: {
     rain: {
       start: 'Дощ почнеться близько {time}',

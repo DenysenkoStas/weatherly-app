@@ -90,6 +90,9 @@ export const en = {
   warmer_than_yesterday: '{n}° warmer than yesterday',
   same_as_yesterday: 'Same as yesterday',
   yesterday_at: 'Yesterday at {time} it was {temp}',
+  colder_than_normal: 'Today is {n}° colder than normal',
+  warmer_than_normal: 'Today is {n}° warmer than normal',
+  normal_high: 'High of {high}, normally {normal}',
   nowcast: {
     rain: {
       start: 'Rain expected around {time}',

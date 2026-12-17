@@ -109,6 +109,31 @@ export default defineConfig({
             },
           },
           {
+            // Climate normals come from 1991–2020, which never change. A copy covers one place
+            // and calendar month; useNormalHigh rounds the coordinates itself
+            urlPattern: ({ url }) => url.hostname === 'archive-api.open-meteo.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'open-meteo-archive',
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 24 * 60 * 60 },
+              plugins: [
+                {
+                  // The expiration check reads Date, which a cross-origin response hides
+                  cacheWillUpdate: async ({ response }) => {
+                    if (response.status !== 200) return null
+                    const headers = new Headers(response.headers)
+                    headers.set('Date', new Date().toUTCString())
+                    return new Response(await response.blob(), {
+                      status: response.status,
+                      statusText: response.statusText,
+                      headers,
+                    })
+                  },
+                },
+              ],
+            },
+          },
+          {
             // City names hardly change: the saved one is used even online, which also spares
             // Nominatim requests (its policy allows 1 per second)
             urlPattern: ({ url }) =>

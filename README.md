@@ -10,6 +10,7 @@ A weather web app built with React and TypeScript. Search for a city or use your
 
 - Current weather: temperature, feels like, humidity, wind speed and direction, pressure, UV index, precipitation
 - Comparison with yesterday at the same hour ("3° colder than yesterday")
+- Today's high against the climate normal for the date (1991–2020), when it differs by 3°C or more
 - Rain and snow in the next 2 hours ("Rain expected around 14:15")
 - Hazards in the next two days: icy roads, strong gusts, thunderstorms, heavy rain or snow, severe cold, extreme heat, frost (the app's own estimate from the forecast, not official warnings)
 - Sunrise, sunset, and daylight progress; the moon phase (calculated locally)
@@ -80,6 +81,7 @@ No API keys required.
 | Service | Purpose |
 |---------|---------|
 | [Open-Meteo Forecast](https://open-meteo.com/) | Current weather, precipitation for the next 2 hours, hourly and daily forecast, yesterday's temperatures |
+| [Open-Meteo Historical Weather](https://open-meteo.com/en/docs/historical-weather-api) | Daily highs of 1991–2020 (ERA5) for the climate normal |
 | [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) | European AQI, particulate matter, and pollen |
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | City search |
 | [Nominatim](https://nominatim.openstreetmap.org/) | Reverse geocoding (city name from coordinates) |

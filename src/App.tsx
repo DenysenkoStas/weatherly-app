@@ -27,9 +27,11 @@ import { SettingsMenu } from './components/SettingsMenu'
 import { SunIcon, MoonIcon, LocationIcon } from './components/ThemeIcons'
 import { useFavorites, makeFavoriteId } from './hooks/useFavorites'
 import { useFavoritesWeather } from './hooks/useFavoritesWeather'
+import { useNormalHigh } from './hooks/useNormalHigh'
 import { useShare } from './hooks/useShare'
 import type { Coords, FavoriteCity, GeoResult } from './types'
 import {
+  compareWithNormal,
   compareWithYesterday,
   getAlerts,
   getCityHour,
@@ -206,6 +208,7 @@ function App() {
   // Asked again with every update of the main forecast, so the chips are as fresh as the card
   const { share, copied: shareCopied } = useShare()
   const favoriteTemperatures = useFavoritesWeather(favorites, units.temperature, updatedAt)
+  const normalHigh = useNormalHigh(displayCoords, forecast?.time[0])
   const tWithUnits = useMemo(
     () => ({
       ...t,
@@ -357,6 +360,14 @@ function App() {
                   isFavorite={currentFavoriteId ? isFavorite(currentFavoriteId) : false}
                   offline={weatherFromCache}
                   comparison={compareWithYesterday(weather.time, weather.temperature_2m, yesterday)}
+                  normal={
+                    forecast &&
+                    compareWithNormal(
+                      forecast.temperature_2m_max[0],
+                      normalHigh,
+                      shownUnits.temperature,
+                    )
+                  }
                   nowcast={getNowcast(minutely)}
                   alerts={alerts}
                   refreshing={weatherRefreshing}

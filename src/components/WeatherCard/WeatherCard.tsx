@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { WeatherCurrent } from '../../types'
 import type {
+  NormalComparison,
   Nowcast,
   NowcastKind,
   PrecipitationType,
@@ -26,6 +27,9 @@ interface WeatherCardTranslations extends WeatherDetailsTranslations, WeatherAle
   warmer_than_yesterday: string
   same_as_yesterday: string
   yesterday_at: string
+  colder_than_normal: string
+  warmer_than_normal: string
+  normal_high: string
   nowcast: Record<PrecipitationType, Record<NowcastKind, string>>
   refresh: string
   share: string
@@ -45,6 +49,8 @@ interface WeatherCardProps {
   offline?: boolean
   // Current temperature against the same hour yesterday
   comparison?: YesterdayComparison | null
+  // Today's high against the climate normal, when it is far from it
+  normal?: NormalComparison | null
   // Rain or snow starting or stopping within the next 2 hours
   nowcast?: Nowcast | null
   // Hazards in the next two days
@@ -70,6 +76,7 @@ export function WeatherCard({
   isFavorite,
   offline = false,
   comparison = null,
+  normal = null,
   nowcast = null,
   alerts = [],
   refreshing = false,
@@ -161,6 +168,21 @@ export function WeatherCard({
                   ).replace('{n}', String(Math.abs(comparison.difference)))}
             </p>
             <p className={styles.comparisonDetail}>{yesterdayDetail}</p>
+          </div>
+        )}
+        {normal && (
+          <div className={styles.comparison}>
+            <p className={styles.comparisonSummary}>
+              {(normal.difference < 0 ? t.colder_than_normal : t.warmer_than_normal).replace(
+                '{n}',
+                String(Math.abs(normal.difference)),
+              )}
+            </p>
+            <p className={styles.comparisonDetail}>
+              {t.normal_high
+                .replace('{high}', `${normal.high}${t.temp_unit}`)
+                .replace('{normal}', `${normal.normalHigh}${t.temp_unit}`)}
+            </p>
           </div>
         )}
       </div>

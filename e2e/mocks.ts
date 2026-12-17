@@ -140,6 +140,14 @@ function answer(url: URL): unknown {
           ragweed_pollen: null,
         },
       }
+    case 'archive-api.open-meteo.com': {
+      // One answer per year; the normal high is 6° below today's
+      const place = findPlace(Number.parseFloat(params.get('latitude') ?? ''))
+      const highs = Array.from({ length: 45 }, () => (place?.temperature ?? 0) - 4)
+      return (params.get('start_date') ?? '')
+        .split(',')
+        .map(() => ({ daily: { temperature_2m_max: highs } }))
+    }
     default: {
       // api.open-meteo.com: the main forecast, or the favorites' temperatures (no `daily`)
       if (params.has('daily')) {
@@ -155,7 +163,7 @@ function answer(url: URL): unknown {
 }
 
 const API_HOSTS =
-  /^https:\/\/(api|air-quality-api|geocoding-api)\.open-meteo\.com\/|^https:\/\/nominatim\.openstreetmap\.org\//
+  /^https:\/\/(api|air-quality-api|archive-api|geocoding-api)\.open-meteo\.com\/|^https:\/\/nominatim\.openstreetmap\.org\//
 
 /** Answers every API request of the context, the service worker's included */
 export async function mockApis(context: BrowserContext): Promise<void> {
