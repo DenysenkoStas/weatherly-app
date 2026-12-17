@@ -28,6 +28,7 @@ import { SunIcon, MoonIcon, LocationIcon } from './components/ThemeIcons'
 import { useFavorites, makeFavoriteId } from './hooks/useFavorites'
 import { useFavoritesWeather } from './hooks/useFavoritesWeather'
 import { useRecentCities } from './hooks/useRecentCities'
+import { useHighSpread } from './hooks/useHighSpread'
 import { useNormalHigh } from './hooks/useNormalHigh'
 import { useShare } from './hooks/useShare'
 import type { Coords, FavoriteCity, GeoResult } from './types'
@@ -226,6 +227,7 @@ function App() {
   const { share, copied: shareCopied } = useShare()
   const favoriteTemperatures = useFavoritesWeather(favorites, units.temperature, updatedAt)
   const normalHigh = useNormalHigh(displayCoords, forecast?.time[0])
+  const highSpread = useHighSpread(displayCoords, updatedAt)
   const tWithUnits = useMemo(
     () => ({
       ...t,
@@ -429,6 +431,7 @@ function App() {
                   hourly={hourly}
                   timezone={timezone}
                   units={shownUnits}
+                  highSpread={highSpread}
                   selectedDayIndex={selectedDayIndex}
                   onSelectDay={setSelectedDayIndex}
                   t={{ ...tWithUnits, weather: t.weather as Record<number, string> }}

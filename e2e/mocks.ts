@@ -153,6 +153,23 @@ function answer(url: URL): unknown {
     }
     case 'air-quality-api.open-meteo.com':
       return airQuality()
+    case 'ensemble-api.open-meteo.com': {
+      // Two members that agree for a week, then drift apart; like the real one, a day short
+      const place = findPlace(Number(params.get('latitude')))
+      if (!place) return undefined
+      const time = forecast(place).daily.time.slice(1)
+      const highs = (drift: number) =>
+        time.map((_, i) =>
+          i === time.length - 1 ? null : place.temperature + 2 + (i < 7 ? 0 : drift),
+        )
+      return {
+        daily: {
+          time,
+          temperature_2m_max: highs(-3),
+          temperature_2m_max_member01: highs(4),
+        },
+      }
+    }
     case 'archive-api.open-meteo.com': {
       // One answer per year; the normal high is 6° below today's
       const place = findPlace(Number.parseFloat(params.get('latitude') ?? ''))
@@ -176,7 +193,7 @@ function answer(url: URL): unknown {
 }
 
 const API_HOSTS =
-  /^https:\/\/(api|air-quality-api|archive-api|geocoding-api)\.open-meteo\.com\/|^https:\/\/nominatim\.openstreetmap\.org\//
+  /^https:\/\/(api|air-quality-api|archive-api|ensemble-api|geocoding-api)\.open-meteo\.com\/|^https:\/\/nominatim\.openstreetmap\.org\//
 
 /** Answers every API request of the context, the service worker's included */
 export async function mockApis(context: BrowserContext): Promise<void> {

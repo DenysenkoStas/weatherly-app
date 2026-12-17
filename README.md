@@ -15,6 +15,7 @@ A weather web app built with React and TypeScript. Search for a city or use your
 - Hazards in the next two days: icy roads, strong gusts, thunderstorms, heavy rain or snow, severe cold, extreme heat, frost (the app's own estimate from the forecast, not official warnings)
 - Sunrise, sunset, and daylight progress; the moon phase (calculated locally)
 - 16-day forecast with daily highs, lows, and chance of precipitation
+- Days with an uncertain high, marked with "≈" and a range ("High from -2° to 5°"), when the runs of an ensemble forecast differ by 5°C or more
 - Summary of the selected day: sunrise and sunset, highest UV index, total precipitation, strongest wind and gusts
 - Hourly forecast for each day with a chart: temperature, feels like, wind (speed and direction), or precipitation in mm
 - The best hours of a day to be outside, marked in the hourly forecast when the conditions differ noticeably during the day
@@ -83,6 +84,7 @@ No API keys required.
 |---------|---------|
 | [Open-Meteo Forecast](https://open-meteo.com/) | Current weather, precipitation for the next 2 hours, hourly and daily forecast, yesterday's temperatures |
 | [Open-Meteo Historical Weather](https://open-meteo.com/en/docs/historical-weather-api) | Daily highs of 1991–2020 (ERA5) for the climate normal |
+| [Open-Meteo Ensemble](https://open-meteo.com/en/docs/ensemble-api) | 51 runs of the ECMWF ensemble for the uncertainty of the daily highs |
 | [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) | European AQI, particulate matter, and pollen |
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | City search |
 | [Nominatim](https://nominatim.openstreetmap.org/) | Reverse geocoding (city name from coordinates) |

@@ -9,6 +9,7 @@ async function waitForServiceWorker(page: Page): Promise<void> {
 
 const updatedOffline = /^Оновлено о .+ · офлайн$/
 const warmerThanNormal = 'Сьогодні на 6° тепліше за норму'
+const uncertainDays = (page: Page) => page.getByRole('tab', { name: /приблизно/ })
 
 test('cities opened online are shown offline', async ({ page, context }) => {
   await mockApis(context)
@@ -16,6 +17,7 @@ test('cities opened online are shown offline', async ({ page, context }) => {
   await page.goto('./?lat=49.59&lon=34.55')
   await expect(page.getByRole('heading', { name: 'Полтава' })).toBeVisible()
   await expect(page.getByText(warmerThanNormal)).toBeVisible()
+  await expect(uncertainDays(page)).toHaveCount(9)
   await page.goto('./?lat=50.45&lon=30.52')
   await expect(page.getByRole('heading', { name: 'Київ' })).toBeVisible()
 
@@ -33,6 +35,7 @@ test('cities opened online are shown offline', async ({ page, context }) => {
   await expect(poltava.getByText('-2°C', { exact: true })).toBeVisible()
   await expect(poltava.getByText(updatedOffline)).toBeVisible()
   await expect(poltava.getByText(warmerThanNormal)).toBeVisible()
+  await expect(uncertainDays(page)).toHaveCount(9)
   await expect(page.getByRole('region', { name: 'Якість повітря' })).toBeVisible()
 })
 

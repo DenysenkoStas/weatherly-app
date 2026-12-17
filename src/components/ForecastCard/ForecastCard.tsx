@@ -7,13 +7,14 @@ import {
   getCityHour,
   getCurrentHourIndex,
   getOutdoorTime,
+  getUncertainHighs,
   getChartPoints,
   getLinePath,
   getAreaPath,
   getBarHeights,
   getCompassIndex,
 } from '../../utils'
-import type { HourlyEntry, OutdoorReason } from '../../utils'
+import type { HighSpread, HourlyEntry, OutdoorReason } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
 import { DaySummary } from './DaySummary'
 import type { DaySummaryTranslations } from './DaySummary'
@@ -66,6 +67,7 @@ interface ForecastCardTranslations extends DaySummaryTranslations {
   outdoor_reasons: Record<OutdoorReason, string>
   now: string
   precipitation_chance: string
+  approximately: string
   weather: Record<number, string>
   weather_unknown: string
 }
@@ -76,6 +78,8 @@ interface ForecastCardProps {
   timezone: string
   /** Units of the forecast */
   units: Units
+  /** How far apart the models put the daily highs; null when unknown */
+  highSpread: HighSpread | null
   selectedDayIndex: number
   onSelectDay: (index: number) => void
   t: ForecastCardTranslations
@@ -86,6 +90,7 @@ export function ForecastCard({
   hourly,
   timezone,
   units,
+  highSpread,
   selectedDayIndex,
   onSelectDay,
   t,
@@ -105,6 +110,11 @@ export function ForecastCard({
   const dayLabel = selectedDayIndex === 0 ? t.today : t.days[selectedDateObj.getUTCDay()]
   const dateLabel = `${selectedDateObj.getUTCDate()} ${t.months[selectedDateObj.getUTCMonth()]}`
   const currentHourIndex = selectedDayIndex === 0 ? getCurrentHourIndex(hours, timezone) : null
+
+  const uncertainHighs = useMemo(
+    () => getUncertainHighs(forecast, highSpread, units.temperature),
+    [forecast, highSpread, units.temperature],
+  )
 
   const now = getCityHour(new Date(), timezone)
   const outdoor = useMemo(
@@ -269,7 +279,17 @@ export function ForecastCard({
                 aria-hidden
               />
               <span className={styles.dayTabTemps}>
-                <span className={styles.dayTabMax}>
+                <span
+                  className={`${styles.dayTabMax} ${uncertainHighs[i] ? styles.dayTabMaxUncertain : ''}`}
+                >
+                  {uncertainHighs[i] && (
+                    <>
+                      <span className={styles.approximately} aria-hidden>
+                        ≈
+                      </span>
+                      <span className={styles.visuallyHidden}>{t.approximately}</span>{' '}
+                    </>
+                  )}
                   {Math.round(forecast.temperature_2m_max[i])}
                   {t.temp_unit}
                 </span>
@@ -325,7 +345,12 @@ export function ForecastCard({
             </fieldset>
           </div>
 
-          <DaySummary forecast={forecast} dayIndex={selectedDayIndex} t={t} />
+          <DaySummary
+            forecast={forecast}
+            dayIndex={selectedDayIndex}
+            uncertainHigh={uncertainHighs[selectedDayIndex]}
+            t={t}
+          />
 
           {outdoor && (
             <p className={styles.visuallyHidden}>

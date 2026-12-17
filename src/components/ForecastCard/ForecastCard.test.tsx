@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { WeatherDaily, WeatherHourly } from '../../types'
+import type { HighSpread } from '../../utils'
 import { en } from '../../locales'
 import { ForecastCard } from './ForecastCard'
 
@@ -39,7 +40,12 @@ const hourly: WeatherHourly = {
   is_day: hourlyTimes.map(() => 1),
 }
 
-function Forecast({ hours = hourly }: { hours?: WeatherHourly }) {
+interface ForecastProps {
+  hours?: WeatherHourly
+  highSpread?: HighSpread
+}
+
+function Forecast({ hours = hourly, highSpread }: ForecastProps) {
   const [selectedDayIndex, setSelectedDayIndex] = useState(0)
   return (
     <ForecastCard
@@ -47,6 +53,7 @@ function Forecast({ hours = hourly }: { hours?: WeatherHourly }) {
       hourly={hours}
       timezone="UTC"
       units={{ temperature: 'celsius', wind: 'ms' }}
+      highSpread={highSpread ?? null}
       selectedDayIndex={selectedDayIndex}
       onSelectDay={setSelectedDayIndex}
       t={{ ...en, temp_unit: '°C', wind_unit: 'm/s' }}
@@ -155,6 +162,22 @@ describe('ForecastCard day tabs', () => {
     // No sun, and values the model doesn't have are left out
     fireEvent.click(screen.getAllByRole('tab')[2])
     expect(items()).toEqual(['Polar night', 'Precipitation: 5 mm', 'Strongest wind: 9 m/s'])
+  })
+
+  it('marks the days whose high the models disagree about', () => {
+    render(
+      <Forecast
+        highSpread={{ [days[0]]: { low: 4, high: 6 }, [days[1]]: { low: -2.2, high: 5.1 } }}
+      />,
+    )
+    const tabs = screen.getAllByRole('tab')
+
+    expect(tabs[0].textContent).not.toContain(en.approximately)
+    expect(tabs[1].textContent).toContain('about 4°C')
+    expect(screen.queryByText(/High from/)).toBeNull()
+
+    fireEvent.click(tabs[1])
+    expect(screen.getByText(/High from/).textContent).toBe('High from -2° to 5°, still uncertain')
   })
 
   it('marks the best hours to be outside of the selected day', () => {

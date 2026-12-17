@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react'
 import type { IconSources, WeatherDaily } from '../../types'
 import { formatClock, getPolarState, getUvLevel } from '../../utils'
-import type { PolarState, UvLevel } from '../../utils'
-import { raindropIcon, sunriseIcon, uvIndexIcon, windIcon } from '../../utils/detailIcons'
+import type { HighRange, PolarState, UvLevel } from '../../utils'
+import {
+  raindropIcon,
+  sunriseIcon,
+  thermometerIcon,
+  uvIndexIcon,
+  windIcon,
+} from '../../utils/detailIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './DaySummary.module.scss'
@@ -18,23 +24,28 @@ export interface DaySummaryTranslations extends Record<PolarState, string> {
   max_wind: string
   wind_gusts: string
   wind_unit: string
+  uncertain_high: string
+  uncertain_forecast: string
 }
 
 interface DaySummaryProps {
   forecast: WeatherDaily
   dayIndex: number
+  /** The range of the day's high when the models disagree about it */
+  uncertainHigh: HighRange | null
   t: DaySummaryTranslations
 }
 
 interface ItemProps {
   icon: IconSources
+  className?: string
   iconClassName?: string
   children: ReactNode
 }
 
-function Item({ icon, iconClassName, children }: ItemProps) {
+function Item({ icon, className, iconClassName, children }: ItemProps) {
   return (
-    <li className={styles.item}>
+    <li className={`${styles.item}${className ? ` ${className}` : ''}`}>
       <MeteoIcon
         className={`${styles.icon}${iconClassName ? ` ${iconClassName}` : ''}`}
         icon={icon}
@@ -45,8 +56,11 @@ function Item({ icon, iconClassName, children }: ItemProps) {
   )
 }
 
-/** The whole selected day in one row: daylight, the strongest UV and wind, all precipitation */
-export function DaySummary({ forecast, dayIndex, t }: DaySummaryProps) {
+/**
+ * The whole selected day in one row: daylight, the strongest UV and wind, all precipitation;
+ * for an uncertain day also the range of its high
+ */
+export function DaySummary({ forecast, dayIndex, uncertainHigh, t }: DaySummaryProps) {
   const clock = useClock()
   const polar = getPolarState(forecast.daylight_duration[dayIndex])
   const uv = forecast.uv_index_max[dayIndex]
@@ -90,6 +104,14 @@ export function DaySummary({ forecast, dayIndex, t }: DaySummaryProps) {
               , {t.wind_gusts.replace('{n}', String(Math.round(gusts)))}
             </span>
           )}
+        </Item>
+      )}
+      {uncertainHigh && (
+        <Item icon={thermometerIcon} className={styles.uncertain}>
+          {t.uncertain_high
+            .replace('{low}', `${uncertainHigh.low}°`)
+            .replace('{high}', `${uncertainHigh.high}°`)}
+          <span className={styles.note}>, {t.uncertain_forecast}</span>
         </Item>
       )}
     </ul>

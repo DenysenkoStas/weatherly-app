@@ -105,6 +105,19 @@
   color: var(--text-heading);
 }
 
+.dayTabMaxUncertain {
+  position: relative;
+  font-weight: 400;
+  color: var(--text);
+}
+
+// Hangs in the tab's padding, so the row doesn't shift when the marks load after the forecast
+.approximately {
+  position: absolute;
+  right: 100%;
+  margin-right: 1px;
+}
+
 .dayTabMin {
   font-size: 11px;
   color: var(--text-muted);

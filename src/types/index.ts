@@ -51,6 +51,11 @@ export interface ArchiveResponse {
   }
 }
 
+/** Daily highs of every ensemble member: `temperature_2m_max`, `temperature_2m_max_member01`, … */
+export interface EnsembleResponse {
+  daily: { time: string[] } & Record<string, (number | string | null)[]>
+}
+
 export interface FavoriteCity {
   id: string
   name: string
