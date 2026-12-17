@@ -40,7 +40,9 @@ export function splitPastDay(data: WeatherResponse): {
         apparent_temperature: dropHours(data.hourly.apparent_temperature),
         wind_speed_10m: dropHours(data.hourly.wind_speed_10m),
         wind_direction_10m: dropHours(data.hourly.wind_direction_10m),
+        wind_gusts_10m: dropHours(data.hourly.wind_gusts_10m),
         precipitation: dropHours(data.hourly.precipitation),
+        snowfall: dropHours(data.hourly.snowfall),
         weather_code: dropHours(data.hourly.weather_code),
         precipitation_probability: dropHours(data.hourly.precipitation_probability),
         is_day: dropHours(data.hourly.is_day),
@@ -49,6 +51,7 @@ export function splitPastDay(data: WeatherResponse): {
     yesterday: {
       time: data.hourly.time.slice(0, pastHours),
       temperature_2m: data.hourly.temperature_2m.slice(0, pastHours),
+      precipitation: data.hourly.precipitation.slice(0, pastHours),
     },
   }
 }

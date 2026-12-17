@@ -30,7 +30,8 @@ export function getHourlyForDay(hourly: WeatherHourly, dateStr: string): HourlyE
     .filter((entry) => entry.time.startsWith(dateStr))
 }
 
-function getHourlyTimeKey(date: Date, timeZone: string): string {
+/** The hour it is now in the city, as in the hourly forecast: "2026-12-17T14:00" */
+export function getCityHour(date: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone,
     year: 'numeric',
@@ -49,7 +50,7 @@ function getHourlyTimeKey(date: Date, timeZone: string): string {
 export function getCurrentHourIndex(hours: HourlyEntry[], timeZone: string): number {
   if (hours.length === 0) return 0
 
-  const nowKey = getHourlyTimeKey(new Date(), timeZone)
+  const nowKey = getCityHour(new Date(), timeZone)
   let index = 0
 
   for (let i = 0; i < hours.length; i++) {

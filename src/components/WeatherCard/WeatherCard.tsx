@@ -1,6 +1,12 @@
 import { useId } from 'react'
 import type { WeatherCurrent } from '../../types'
-import type { Nowcast, NowcastKind, PrecipitationType, YesterdayComparison } from '../../utils'
+import type {
+  Nowcast,
+  NowcastKind,
+  PrecipitationType,
+  WeatherAlert,
+  YesterdayComparison,
+} from '../../utils'
 import { WeatherDetails } from '../WeatherDetails'
 import type { SunTimes, WeatherDetailsTranslations } from '../WeatherDetails'
 import { getPrecipitationIcon, getWeatherIcon } from '../../utils/wmoIcons'
@@ -8,9 +14,11 @@ import { MeteoIcon } from '../MeteoIcon'
 import { CheckIcon, ShareIcon } from '../ThemeIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { formatClock, formatDeviceTime } from '../../utils'
+import { WeatherAlerts } from './WeatherAlerts'
+import type { WeatherAlertsTranslations } from './WeatherAlerts'
 import styles from './WeatherCard.module.scss'
 
-interface WeatherCardTranslations extends WeatherDetailsTranslations {
+interface WeatherCardTranslations extends WeatherDetailsTranslations, WeatherAlertsTranslations {
   updated_at: string
   updated_on: string
   offline: string
@@ -39,6 +47,8 @@ interface WeatherCardProps {
   comparison?: YesterdayComparison | null
   // Rain or snow starting or stopping within the next 2 hours
   nowcast?: Nowcast | null
+  // Hazards in the next two days
+  alerts?: WeatherAlert[]
   // A silent refresh is running
   refreshing?: boolean
   onRefresh: () => void
@@ -61,6 +71,7 @@ export function WeatherCard({
   offline = false,
   comparison = null,
   nowcast = null,
+  alerts = [],
   refreshing = false,
   onRefresh,
   onShare,
@@ -165,6 +176,8 @@ export function WeatherCard({
               )}
         </p>
       )}
+
+      {alerts.length > 0 && <WeatherAlerts alerts={alerts} t={t} />}
 
       {showDetails && <WeatherDetails weather={weather} sun={sun} t={t} />}
 

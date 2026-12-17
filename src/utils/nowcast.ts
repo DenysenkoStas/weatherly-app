@@ -10,7 +10,7 @@ export type Nowcast =
   | { kind: 'ongoing'; type: PrecipitationType }
 
 // Open-Meteo counts fresh snow as 0.7 cm per mm of water
-const SNOW_CM_PER_MM = 0.7
+export const SNOW_CM_PER_MM = 0.7
 const STEP_MINUTES = 15
 
 function isWet(minutely: WeatherMinutely15, index: number): boolean {

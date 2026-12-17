@@ -11,6 +11,7 @@ A weather web app built with React and TypeScript. Search for a city or use your
 - Current weather: temperature, feels like, humidity, wind speed and direction, pressure, UV index, precipitation
 - Comparison with yesterday at the same hour ("3° colder than yesterday")
 - Rain and snow in the next 2 hours ("Rain expected around 14:15")
+- Hazards in the next two days: icy roads, strong gusts, thunderstorms, heavy rain or snow, severe cold, extreme heat, frost (the app's own estimate from the forecast, not official warnings)
 - Sunrise, sunset, and daylight progress; the moon phase (calculated locally)
 - 16-day forecast with daily highs, lows, and chance of precipitation
 - Summary of the selected day: sunrise and sunset, highest UV index, total precipitation, strongest wind and gusts

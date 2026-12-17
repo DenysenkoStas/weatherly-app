@@ -32,7 +32,9 @@ const response = {
     apparent_temperature: [...yesterdayTemps, ...todayTemps],
     wind_speed_10m: [...yesterdayTemps, ...todayTemps],
     wind_direction_10m: [...yesterdayTemps, ...todayTemps],
+    wind_gusts_10m: [...yesterdayTemps, ...todayTemps],
     precipitation: [...yesterdayTemps, ...todayTemps],
+    snowfall: [...yesterdayTemps, ...todayTemps],
     weather_code: [...yesterdayTemps, ...todayTemps],
     precipitation_probability: [...yesterdayTemps, ...todayTemps],
     is_day: [...yesterdayTemps, ...todayTemps],
@@ -54,9 +56,12 @@ describe('splitPastDay', () => {
     expect(data.hourly.apparent_temperature[0]).toBe(100)
     expect(data.hourly.wind_speed_10m).toHaveLength(24)
     expect(data.hourly.wind_direction_10m).toHaveLength(24)
+    expect(data.hourly.wind_gusts_10m).toHaveLength(24)
     expect(data.hourly.precipitation).toHaveLength(24)
+    expect(data.hourly.snowfall).toHaveLength(24)
     expect(yesterday?.time).toHaveLength(24)
     expect(yesterday?.temperature_2m[17]).toBe(17)
+    expect(yesterday?.precipitation).toHaveLength(24)
   })
 
   it('leaves a response without a past day unchanged', () => {

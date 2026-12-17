@@ -95,8 +95,12 @@ export interface WeatherHourly {
   apparent_temperature: number[]
   wind_speed_10m: number[]
   wind_direction_10m: number[]
+  // The strongest gust of the hour before the time
+  wind_gusts_10m: (number | null)[]
   // mm over the hour before the time
   precipitation: number[]
+  // cm of fresh snow over the hour before the time
+  snowfall: (number | null)[]
   weather_code: number[]
   precipitation_probability: number[]
   is_day: number[]
@@ -111,8 +115,8 @@ export interface WeatherMinutely15 {
   snowfall: (number | null)[]
 }
 
-/** Hourly temperatures of the day before today (from `past_days=1`) */
-export type YesterdayHourly = Pick<WeatherHourly, 'time' | 'temperature_2m'>
+/** Hours of the day before today (from `past_days=1`) */
+export type YesterdayHourly = Pick<WeatherHourly, 'time' | 'temperature_2m' | 'precipitation'>
 
 export interface WeatherResponse {
   timezone: string

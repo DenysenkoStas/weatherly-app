@@ -31,6 +31,8 @@ import { useShare } from './hooks/useShare'
 import type { Coords, FavoriteCity, GeoResult } from './types'
 import {
   compareWithYesterday,
+  getAlerts,
+  getCityHour,
   getNowcast,
   getSky,
   getWeatherLabel,
@@ -224,6 +226,16 @@ function App() {
       }
     : null
 
+  const alerts =
+    hourly && timezone && displayCoords
+      ? getAlerts(hourly, {
+          yesterday,
+          now: getCityHour(new Date(), timezone),
+          units: shownUnits,
+          latitude: displayCoords.lat,
+        })
+      : []
+
   const showEmptyState = !displayCoords && !weatherLoading && !geolocLoading && !error
 
   // Read out by screen readers whenever it changes: loading, then the weather of the new place
@@ -346,6 +358,7 @@ function App() {
                   offline={weatherFromCache}
                   comparison={compareWithYesterday(weather.time, weather.temperature_2m, yesterday)}
                   nowcast={getNowcast(minutely)}
+                  alerts={alerts}
                   refreshing={weatherRefreshing}
                   onRefresh={handleRefresh}
                   onShare={() =>
