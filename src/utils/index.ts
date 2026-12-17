@@ -3,8 +3,14 @@ export { getHourlyForDay, getCurrentHourIndex } from './hourly'
 export type { HourlyEntry } from './hourly'
 export { getChartPoints, getLinePath, getAreaPath, getBarHeights } from './chart'
 export type { ChartPoint } from './chart'
-export { getDaylightProgress, formatDuration, getUvLevel, getCompassIndex } from './sun'
-export type { UvLevel } from './sun'
+export {
+  getDaylightProgress,
+  getPolarState,
+  formatDuration,
+  getUvLevel,
+  getCompassIndex,
+} from './sun'
+export type { PolarState, UvLevel } from './sun'
 export { isValidCoords, parseLocationParams, withLocationParams } from './coords'
 export { AQI_LEVELS, getAqiLevel, getAqiScalePosition, getPollenReadings } from './airQuality'
 export type { AqiLevel, PollenLevel, PollenReading, PollenType } from './airQuality'

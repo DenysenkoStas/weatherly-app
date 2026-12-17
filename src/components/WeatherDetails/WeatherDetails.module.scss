@@ -48,6 +48,7 @@
     padding-top: 0;
     padding-left: 24px;
     width: auto;
+    min-height: 0;
     border-top: none;
     border-left: 1px solid var(--border);
   }
@@ -166,6 +167,19 @@
   padding-top: 16px;
   width: 100%;
   border-top: 1px solid var(--border);
+}
+
+// No sunrise or sunset to show, but the block keeps its usual height
+.polar {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 88px;
+}
+
+.polarLabel {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-heading);
 }
 
 .sunEnd {

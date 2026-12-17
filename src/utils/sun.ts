@@ -17,6 +17,17 @@ export function getDaylightProgress(sunrise: string, sunset: string, now: string
   return (current - start) / (end - start)
 }
 
+const DAY_SECONDS = 86_400
+
+export type PolarState = 'polar_day' | 'polar_night'
+
+/** The sun stays up or down all day: the API then gives midnight for both sunrise and sunset */
+export function getPolarState(daylightDuration: number): PolarState | null {
+  if (daylightDuration <= 0) return 'polar_night'
+  if (daylightDuration >= DAY_SECONDS) return 'polar_day'
+  return null
+}
+
 export function formatDuration(
   seconds: number,
   units: { hours_short: string; minutes_short: string },

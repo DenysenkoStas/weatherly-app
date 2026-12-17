@@ -1,20 +1,16 @@
 import type { ReactNode } from 'react'
 import type { IconSources, WeatherDaily } from '../../types'
-import { formatClock, getUvLevel } from '../../utils'
-import type { UvLevel } from '../../utils'
+import { formatClock, getPolarState, getUvLevel } from '../../utils'
+import type { PolarState, UvLevel } from '../../utils'
 import { raindropIcon, sunriseIcon, uvIndexIcon, windIcon } from '../../utils/detailIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './DaySummary.module.scss'
 
-const DAY_SECONDS = 86_400
-
-export interface DaySummaryTranslations {
+export interface DaySummaryTranslations extends Record<PolarState, string> {
   day_summary: string
   sunrise: string
   sunset: string
-  polar_day: string
-  polar_night: string
   uv_short: string
   uv_levels: Record<UvLevel, string>
   precipitation_amount: string
@@ -52,19 +48,18 @@ function Item({ icon, iconClassName, children }: ItemProps) {
 /** The whole selected day in one row: daylight, the strongest UV and wind, all precipitation */
 export function DaySummary({ forecast, dayIndex, t }: DaySummaryProps) {
   const clock = useClock()
-  const daylight = forecast.daylight_duration[dayIndex]
+  const polar = getPolarState(forecast.daylight_duration[dayIndex])
   const uv = forecast.uv_index_max[dayIndex]
   const precipitation = forecast.precipitation_sum[dayIndex]
   const wind = forecast.wind_speed_10m_max[dayIndex]
   const gusts = forecast.wind_gusts_10m_max[dayIndex]
 
-  // Without a sunrise or a sunset the API gives midnight for both
-  const polar = daylight <= 0 ? t.polar_night : daylight >= DAY_SECONDS ? t.polar_day : null
-
   return (
     <ul className={styles.summary} aria-label={t.day_summary}>
       <Item icon={sunriseIcon}>
-        {polar ?? (
+        {polar ? (
+          t[polar]
+        ) : (
           <>
             <span className={styles.visuallyHidden}>{t.sunrise} </span>
             {formatClock(forecast.sunrise[dayIndex], clock)}

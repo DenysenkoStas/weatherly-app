@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, getCompassIndex, getDaylightProgress, getUvLevel } from './sun'
+import {
+  formatDuration,
+  getCompassIndex,
+  getDaylightProgress,
+  getPolarState,
+  getUvLevel,
+} from './sun'
 import { en, uk } from '../locales'
 
 describe('getDaylightProgress', () => {
@@ -15,6 +21,15 @@ describe('getDaylightProgress', () => {
   it('returns null at night', () => {
     expect(getDaylightProgress(sunrise, sunset, '2026-11-21T06:59')).toBeNull()
     expect(getDaylightProgress(sunrise, sunset, '2026-11-21T17:15')).toBeNull()
+  })
+})
+
+describe('getPolarState', () => {
+  it('tells a day without a sunrise or a sunset from an ordinary one', () => {
+    expect(getPolarState(0)).toBe('polar_night')
+    expect(getPolarState(86_400)).toBe('polar_day')
+    expect(getPolarState(1_200)).toBeNull()
+    expect(getPolarState(86_000)).toBeNull()
   })
 })
 

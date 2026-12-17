@@ -6,9 +6,10 @@ import {
   getCompassIndex,
   getDaylightProgress,
   getMoonPhase,
+  getPolarState,
   getUvLevel,
 } from '../../utils'
-import type { MoonPhase, UvLevel } from '../../utils'
+import type { MoonPhase, PolarState, UvLevel } from '../../utils'
 import {
   barometerIcon,
   humidityIcon,
@@ -24,7 +25,7 @@ import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './WeatherDetails.module.scss'
 
-export interface WeatherDetailsTranslations {
+export interface WeatherDetailsTranslations extends Record<PolarState, string> {
   weather_details: string
   feels_like: string
   humidity: string
@@ -96,9 +97,23 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
   const clock = useClock()
   const direction = t.directions[getCompassIndex(weather.wind_direction_10m)]
   const uvLevel = getUvLevel(weather.uv_index)
+  const polar = sun ? getPolarState(sun.daylightDuration) : null
   const daylightProgress = sun ? getDaylightProgress(sun.sunrise, sun.sunset, weather.time) : null
   // The same for every city: the moment the data is shown
   const moon = getMoonPhase(new Date())
+
+  const moonPhase = (
+    <span className={styles.moon}>
+      <MeteoIcon className={styles.moonIcon} icon={getMoonIcon(moon.phase)} />
+      {/* One block, so a narrow screen wraps the name and keeps "· 89%" with it */}
+      <span className={styles.moonText}>
+        {t.moon_phases[moon.phase]}
+        <span aria-hidden="true">{'\u00a0·\u00a0'}</span>
+        <span className={styles.visuallyHidden}>, {t.moon_illuminated} </span>
+        {Math.round(moon.illumination * 100)}%
+      </span>
+    </span>
+  )
 
   // On desktop the details are a card of their own, so they get a region name
   const Root = isCard ? 'section' : 'div'
@@ -167,7 +182,14 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
         />
       </div>
 
-      {sun && (
+      {polar && (
+        <div className={`${styles.sun} ${styles.polar}`}>
+          <span className={styles.polarLabel}>{t[polar]}</span>
+          {moonPhase}
+        </div>
+      )}
+
+      {sun && !polar && (
         <div className={styles.sun}>
           <div className={styles.sunEnd}>
             <MeteoIcon className={styles.sunIcon} icon={sunriseIcon} width={40} height={40} />
@@ -187,16 +209,7 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
             <span className={styles.hint}>
               {t.daylight} {formatDuration(sun.daylightDuration, t)}
             </span>
-            <span className={styles.moon}>
-              <MeteoIcon className={styles.moonIcon} icon={getMoonIcon(moon.phase)} />
-              {/* One block, so a narrow screen wraps the name and keeps "· 89%" with it */}
-              <span className={styles.moonText}>
-                {t.moon_phases[moon.phase]}
-                <span aria-hidden="true">{'\u00a0·\u00a0'}</span>
-                <span className={styles.visuallyHidden}>, {t.moon_illuminated} </span>
-                {Math.round(moon.illumination * 100)}%
-              </span>
-            </span>
+            {moonPhase}
           </div>
 
           <div className={styles.sunEnd}>
