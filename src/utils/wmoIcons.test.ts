@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { en } from '../locales'
 import { getPrecipitationIcon, getWeatherIcon, wmoIcons } from './wmoIcons'
 
 describe('getWeatherIcon', () => {
@@ -15,6 +16,10 @@ describe('getWeatherIcon', () => {
   it('keeps the same icon at night when it has no sun', () => {
     expect(getWeatherIcon(3, false)).toBe(wmoIcons[3])
     expect(getWeatherIcon(63, false)).toBe(wmoIcons[63])
+  })
+
+  it('has an icon for every labelled code', () => {
+    expect(Object.keys(wmoIcons)).toEqual(Object.keys(en.weather))
   })
 
   it('falls back for an unknown code', () => {
