@@ -8,8 +8,6 @@ import type {
   WeatherAlert,
   YesterdayComparison,
 } from '../../utils'
-import { WeatherDetails } from '../WeatherDetails'
-import type { SunTimes, WeatherDetailsTranslations } from '../WeatherDetails'
 import { getPrecipitationIcon, getWeatherIcon } from '../../utils/wmoIcons'
 import { MeteoIcon } from '../MeteoIcon'
 import { CheckIcon, ShareIcon } from '../ThemeIcons'
@@ -19,7 +17,8 @@ import { WeatherAlerts } from './WeatherAlerts'
 import type { WeatherAlertsTranslations } from './WeatherAlerts'
 import styles from './WeatherCard.module.scss'
 
-interface WeatherCardTranslations extends WeatherDetailsTranslations, WeatherAlertsTranslations {
+interface WeatherCardTranslations extends WeatherAlertsTranslations {
+  temp_unit: string
   updated_at: string
   updated_on: string
   offline: string
@@ -41,7 +40,6 @@ interface WeatherCardTranslations extends WeatherDetailsTranslations, WeatherAle
 interface WeatherCardProps {
   city: string
   weather: WeatherCurrent
-  sun: SunTimes | null
   description: string
   updatedAt: Date
   isFavorite: boolean
@@ -62,15 +60,12 @@ interface WeatherCardProps {
   // The link was just copied (where the browser has no share sheet)
   shareCopied?: boolean
   onToggleFavorite: () => void
-  // On desktop the details live in a card of their own next to the forecast
-  showDetails?: boolean
   t: WeatherCardTranslations
 }
 
 export function WeatherCard({
   city,
   weather,
-  sun,
   description,
   updatedAt,
   isFavorite,
@@ -84,7 +79,6 @@ export function WeatherCard({
   onShare,
   shareCopied = false,
   onToggleFavorite,
-  showDetails = true,
   t,
 }: WeatherCardProps) {
   const cityId = useId()
@@ -104,10 +98,7 @@ export function WeatherCard({
     : undefined
 
   return (
-    <section
-      className={`${styles.card}${showDetails ? '' : ` ${styles.cardCompact}`}`}
-      aria-labelledby={cityId}
-    >
+    <section className={styles.card} aria-labelledby={cityId}>
       <button
         className={styles.refresh}
         onClick={onRefresh}
@@ -201,8 +192,6 @@ export function WeatherCard({
       )}
 
       {alerts.length > 0 && <WeatherAlerts alerts={alerts} t={t} />}
-
-      {showDetails && <WeatherDetails weather={weather} sun={sun} t={t} />}
 
       <p className={styles.updatedAt}>
         {stamp}

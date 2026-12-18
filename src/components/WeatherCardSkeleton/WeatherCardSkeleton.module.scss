@@ -1,3 +1,4 @@
+@use '../../styles/breakpoints' as *;
 @use '../../styles/skeleton' as *;
 
 .card {
@@ -17,15 +18,16 @@
   @media (max-width: 400px) {
     padding: 24px 16px;
   }
+
+  // Desktop: stretch to the height of the forecast next to it, content in the middle
+  @media (min-width: $desktop) {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 // Bones keep the height of the real text lines (font size × line height), so nothing jumps
 // when the data arrives
-
-.cardCompact {
-  flex: 1;
-  justify-content: center;
-}
 
 .top {
   display: flex;

@@ -5,7 +5,6 @@ import { useGeocoding } from './hooks/useGeocoding'
 import { useWeather } from './hooks/useWeather'
 import { useGeolocation } from './hooks/useGeolocation'
 import { useReverseGeocoding } from './hooks/useReverseGeocoding'
-import { DESKTOP_QUERY, useMediaQuery } from './hooks/useMediaQuery'
 import { loadLastLocation, saveLastLocation } from './hooks/useLastLocation'
 import { useRefreshWhenStale } from './hooks/useRefreshWhenStale'
 import { useAirQuality } from './hooks/useAirQuality'
@@ -87,7 +86,6 @@ function App() {
   const { airQuality, loading: airQualityLoading, fetch: fetchAirQuality } = useAirQuality()
   const { favorites, isFavorite, toggleFavorite, removeFavorite, reorderFavorites } = useFavorites()
   const { recentCities, addRecentCity, clearRecentCities } = useRecentCities()
-  const isDesktop = useMediaQuery(DESKTOP_QUERY)
 
   const [selectedCoords, setSelectedCoords] = useState<Coords | null>(initialLocation)
 
@@ -367,7 +365,7 @@ function App() {
 
           <main className={`${styles.layout}${showEmptyState ? ` ${styles.layoutEmpty}` : ''}`}>
             <div className={styles.main}>
-              {showWeatherSkeleton && <WeatherCardSkeleton showDetails={!isDesktop} t={t} />}
+              {showWeatherSkeleton && <WeatherCardSkeleton />}
 
               {error && (
                 <p className={styles.error} role="alert">
@@ -379,7 +377,6 @@ function App() {
                 <WeatherCard
                   city={cityName}
                   weather={weather}
-                  sun={sun}
                   description={getWeatherLabel(weather.weather_code, t.weather, t.weather_unknown)}
                   updatedAt={updatedAt}
                   isFavorite={currentFavoriteId ? isFavorite(currentFavoriteId) : false}
@@ -406,7 +403,6 @@ function App() {
                   }
                   shareCopied={shareCopied}
                   onToggleFavorite={handleToggleFavorite}
-                  showDetails={!isDesktop}
                   t={tWithUnits}
                 />
               )}
@@ -442,12 +438,10 @@ function App() {
               )}
             </div>
 
-            {isDesktop && (showWeatherSkeleton || showWeather) && (
+            {(showWeatherSkeleton || showWeather) && (
               <div className={styles.wide}>
-                {showWeatherSkeleton && <WeatherDetailsSkeleton variant="card" t={t} />}
-                {showWeather && (
-                  <WeatherDetails weather={weather} sun={sun} variant="card" t={tWithUnits} />
-                )}
+                {showWeatherSkeleton && <WeatherDetailsSkeleton t={t} />}
+                {showWeather && <WeatherDetails weather={weather} sun={sun} t={tWithUnits} />}
               </div>
             )}
 

@@ -1,51 +1,58 @@
+@use '../../styles/breakpoints' as *;
 @use '../../styles/skeleton' as *;
 
-.inline {
-  display: contents;
-}
-
+// The same layout as the real card
 .card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   margin-top: 16px;
-  padding: 16px 24px;
+  padding: 24px;
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--card-shadow);
 
-  .details {
-    flex: 1;
-    grid-template-columns: repeat(6, auto);
-    justify-content: space-between;
-    column-gap: 16px;
-    padding-top: 0;
-    border-top: none;
+  @media (max-width: 400px) {
+    padding: 24px 16px;
   }
 
-  .detail:nth-child(n + 4) {
-    margin-top: 0;
-  }
+  @media (min-width: $desktop) {
+    flex-direction: row;
+    gap: 24px;
+    padding: 16px 24px;
 
-  .label {
-    white-space: nowrap;
-  }
+    .details {
+      flex: 1;
+      grid-template-columns: repeat(6, auto);
+      justify-content: space-between;
+      column-gap: 16px;
+    }
 
-  // Sunrise and sunset sit to the right of the details, split by a vertical line
-  .sun {
-    flex: 0 0 320px;
-    align-self: stretch;
-    padding-top: 0;
-    padding-left: 24px;
-    width: auto;
-    border-top: none;
-    border-left: 1px solid var(--border);
-  }
+    .detail:nth-child(n + 4) {
+      margin-top: 0;
+    }
 
-  .sunBone {
-    height: 100%;
+    .label {
+      white-space: nowrap;
+    }
+
+    // Sunrise and sunset sit to the right of the details, split by a vertical line
+    .sun {
+      flex: 0 0 320px;
+      align-self: stretch;
+      padding-top: 0;
+      padding-left: 24px;
+      width: auto;
+      border-top: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .sunBone {
+      height: 100%;
+    }
   }
 }
 
@@ -55,9 +62,7 @@
   grid-template-columns: repeat(3, minmax(min-content, 1fr));
   row-gap: 0;
   column-gap: 8px;
-  padding-top: 16px;
   width: 100%;
-  border-top: 1px solid var(--border);
 }
 
 .detail {

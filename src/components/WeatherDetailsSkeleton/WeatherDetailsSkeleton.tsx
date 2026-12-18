@@ -3,10 +3,9 @@ import styles from './WeatherDetailsSkeleton.module.scss'
 
 type TileLabel = 'feels_like' | 'humidity' | 'wind' | 'pressure' | 'uv_index' | 'visibility'
 
-export type WeatherDetailsSkeletonTranslations = Pick<WeatherDetailsTranslations, TileLabel>
+type WeatherDetailsSkeletonTranslations = Pick<WeatherDetailsTranslations, TileLabel>
 
 interface WeatherDetailsSkeletonProps {
-  variant?: 'inline' | 'card'
   t: WeatherDetailsSkeletonTranslations
 }
 
@@ -20,9 +19,9 @@ const TILES: readonly { label: TileLabel; value: number; hint?: number }[] = [
   { label: 'visibility', value: 46, hint: 36 },
 ]
 
-export function WeatherDetailsSkeleton({ variant = 'inline', t }: WeatherDetailsSkeletonProps) {
+export function WeatherDetailsSkeleton({ t }: WeatherDetailsSkeletonProps) {
   return (
-    <div className={variant === 'card' ? styles.card : styles.inline} aria-hidden="true">
+    <div className={styles.card} aria-hidden="true">
       <div className={styles.details}>
         {TILES.map(({ label, value, hint }) => (
           <div key={label} className={styles.detail}>

@@ -1,15 +1,8 @@
-import { WeatherDetailsSkeleton } from '../WeatherDetailsSkeleton'
-import type { WeatherDetailsSkeletonTranslations } from '../WeatherDetailsSkeleton'
 import styles from './WeatherCardSkeleton.module.scss'
 
-interface WeatherCardSkeletonProps {
-  showDetails?: boolean
-  t: WeatherDetailsSkeletonTranslations
-}
-
-export function WeatherCardSkeleton({ showDetails = true, t }: WeatherCardSkeletonProps) {
+export function WeatherCardSkeleton() {
   return (
-    <div className={`${styles.card}${showDetails ? '' : ` ${styles.cardCompact}`}`}>
+    <div className={styles.card}>
       <div className={styles.favorite} />
       <div className={styles.share} />
       <div className={styles.refresh} />
@@ -26,8 +19,6 @@ export function WeatherCardSkeleton({ showDetails = true, t }: WeatherCardSkelet
           <div className={styles.comparisonDetail} />
         </div>
       </div>
-
-      {showDetails && <WeatherDetailsSkeleton t={t} />}
 
       <div className={styles.updatedAt} />
     </div>

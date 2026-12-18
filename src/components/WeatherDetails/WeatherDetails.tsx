@@ -62,8 +62,6 @@ export interface SunTimes {
 interface WeatherDetailsProps {
   weather: WeatherCurrent
   sun: SunTimes | null
-  // inline: part of the weather card (mobile); card: a card of its own (desktop)
-  variant?: 'inline' | 'card'
   t: WeatherDetailsTranslations
 }
 
@@ -92,8 +90,7 @@ function Detail({ icon, iconClassName, label, value, hint }: DetailProps) {
   )
 }
 
-export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherDetailsProps) {
-  const isCard = variant === 'card'
+export function WeatherDetails({ weather, sun, t }: WeatherDetailsProps) {
   const clock = useClock()
   const direction = t.directions[getCompassIndex(weather.wind_direction_10m)]
   const wind = Math.round(weather.wind_speed_10m)
@@ -118,14 +115,8 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
     </span>
   )
 
-  // On desktop the details are a card of their own, so they get a region name
-  const Root = isCard ? 'section' : 'div'
-
   return (
-    <Root
-      className={isCard ? styles.card : styles.inline}
-      aria-label={isCard ? t.weather_details : undefined}
-    >
+    <section className={styles.card} aria-label={t.weather_details}>
       <div className={styles.details}>
         <Detail
           icon={thermometerIcon}
@@ -228,6 +219,6 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
           </div>
         </div>
       )}
-    </Root>
+    </section>
   )
 }
