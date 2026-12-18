@@ -141,15 +141,10 @@
 .chart {
   @include bone;
 
-  display: none;
   flex: 1;
   margin-top: 8px;
   min-height: 96px;
   border-radius: 8px;
-
-  @media (min-width: $desktop) {
-    display: block;
-  }
 }
 
 .hours {

@@ -299,15 +299,10 @@
 
 .chart {
   position: relative;
-  display: none;
   grid-row: 1;
   grid-column: 1 / -1;
   margin-top: 8px;
   min-height: 96px;
-
-  @media (min-width: $desktop) {
-    display: block;
-  }
 }
 
 .chartSvg {
