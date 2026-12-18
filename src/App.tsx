@@ -22,6 +22,7 @@ import { ForecastCardSkeleton } from './components/ForecastCardSkeleton'
 import { FavoritesList } from './components/FavoritesList'
 import { EmptyState } from './components/EmptyState'
 import { AirQualityCard } from './components/AirQualityCard'
+import { Footer } from './components/Footer'
 import { AirQualityCardSkeleton } from './components/AirQualityCardSkeleton'
 import { SettingsMenu } from './components/SettingsMenu'
 import { SunIcon, MoonIcon, LocationIcon } from './components/ThemeIcons'
@@ -462,6 +463,8 @@ function App() {
               </div>
             )}
           </main>
+
+          <Footer t={t} />
 
           <p className={styles.visuallyHidden} role="status">
             {weatherStatus}

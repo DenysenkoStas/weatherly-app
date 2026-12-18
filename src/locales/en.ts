@@ -234,5 +234,55 @@ export const en = {
   },
   now: 'now',
   weather_unknown: 'Unknown',
+  about: {
+    title: 'About Weatherly',
+    intro:
+      'Weather for any city in the world: now, hour by hour and 16 days ahead. No ads, no sign-up.',
+    close: 'Close',
+    features: {
+      search: {
+        title: 'Search and location',
+        text: 'Find cities and villages in Ukrainian or English, or use your current location. Recent cities appear when you focus the search field.',
+      },
+      now: {
+        title: 'Current weather',
+        text: 'Temperature compared with yesterday and with the usual for this date, precipitation over the next two hours and severe weather warnings for two days.',
+      },
+      forecast: {
+        title: '16-day forecast',
+        text: 'A summary of each day: sunrise and sunset, UV, precipitation with a link to the map, wind. The "≈" sign marks days whose forecast is still uncertain.',
+      },
+      hourly: {
+        title: 'Hour by hour',
+        text: 'A chart of temperature, feels-like, wind or precipitation. The best time to be outside is highlighted in green.',
+      },
+      details: {
+        title: 'Details',
+        text: 'Feels like, humidity, wind with gusts, pressure, UV index, visibility, daylight and the moon phase.',
+      },
+      air: {
+        title: 'Air and pollen',
+        text: 'The European air quality index, PM2.5 and PM10, and pollen in season. If it gets worse within a day, you will see when.',
+      },
+      favorites: {
+        title: 'Favorite cities',
+        text: 'Add a city with the star: it appears at the top with the current temperature. Drag to change the order.',
+      },
+      settings: {
+        title: 'Settings',
+        text: 'Temperature and wind units, time format, icon animation, light or dark theme, Ukrainian or English. You can share a link to a city.',
+      },
+      offline: {
+        title: 'Offline and install',
+        text: 'Recently opened cities stay available without internet. Weatherly can be installed as an app on your phone or computer.',
+      },
+    },
+    data: 'Data',
+    weather_data: 'Weather and air quality',
+    places: 'Place names',
+    icons: 'Icons',
+    source: 'Source code on GitHub',
+    new_tab: 'opens in a new tab',
+  },
   weather,
 } as const

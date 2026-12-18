@@ -1,0 +1,209 @@
+@use '../../styles/a11y' as *;
+@use '../../styles/scrollbar' as *;
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+  margin-top: 24px;
+  width: 100%;
+  max-width: 1040px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+// The page background is tinted: --accent would fall below 4.5:1 on it, so the links take
+// the text color and an underline
+.link,
+.aboutButton {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+  border-radius: 2px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.aboutButton {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.dialog {
+  padding: 0;
+  width: calc(100% - 32px);
+  max-width: 780px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  @include thin-scrollbar;
+
+  &::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  // On the surface --accent has enough contrast
+  .link {
+    color: var(--accent);
+    text-decoration-color: transparent;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+.content {
+  padding: 0 24px 24px;
+
+  @media (max-width: 400px) {
+    padding: 0 16px 16px;
+  }
+}
+
+// Stays at the top while a long list scrolls, so closing is always at hand
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 16px 8px;
+  background: var(--surface);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.intro {
+  margin-bottom: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+// Columns rather than a grid: a grid row is as tall as its longest text, which left uneven gaps.
+// Three columns of three on a wide screen, fewer on a narrow one
+.features {
+  columns: 200px 3;
+  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  // Padding, not margin: a column break drops the margin and the text ran into the line below
+  padding-bottom: 16px;
+  break-inside: avoid;
+}
+
+.featureIcon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  filter: var(--icon-filter);
+}
+
+:global([data-theme='light']) .paleIcon {
+  filter: var(--icon-filter) brightness(0.5);
+}
+
+.featureTitle {
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.featureText {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.credits {
+  margin-top: 4px;
+  padding-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.group {
+  white-space: nowrap;
+}
+
+.separator {
+  margin-inline: 8px;
+  color: var(--text-muted);
+}
+
+// On two lines a dot at the end of the first one would hang
+.groupSeparator {
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
