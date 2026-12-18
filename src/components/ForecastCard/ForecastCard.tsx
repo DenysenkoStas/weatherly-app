@@ -55,6 +55,7 @@ const getHourlyValue: Record<HourlyView, (hour: HourlyEntry) => number> = {
 
 interface ForecastCardTranslations extends DaySummaryTranslations {
   days: readonly string[]
+  days_full: readonly string[]
   months: readonly string[]
   today: string
   temp_unit: string
@@ -111,7 +112,7 @@ export function ForecastCard({
   const selectedDate = forecast.time[selectedDayIndex]
   const hours = useMemo(() => getHourlyForDay(hourly, selectedDate), [hourly, selectedDate])
   const selectedDateObj = new Date(selectedDate)
-  const dayLabel = selectedDayIndex === 0 ? t.today : t.days[selectedDateObj.getUTCDay()]
+  const dayLabel = selectedDayIndex === 0 ? t.today : t.days_full[selectedDateObj.getUTCDay()]
   const dateLabel = `${selectedDateObj.getUTCDate()} ${t.months[selectedDateObj.getUTCMonth()]}`
   const currentHourIndex = selectedDayIndex === 0 ? getCurrentHourIndex(hours, timezone) : null
 

@@ -90,6 +90,15 @@ describe('ForecastCard day tabs', () => {
     expect(labels).toEqual(['Today', 'Tue 24', 'Wed 25'])
   })
 
+  it('names the selected day in full above the hours, except for today', () => {
+    render(<Forecast />)
+    const heading = () => screen.getByRole('heading', { level: 2 }).textContent
+
+    expect(heading()).toMatch(/^Today/)
+    fireEvent.click(screen.getAllByRole('tab')[1])
+    expect(heading()).toMatch(/^Tuesday/)
+  })
+
   it('moves between days with the arrow, Home and End keys', () => {
     render(<Forecast />)
     const tabs = screen.getAllByRole('tab')
