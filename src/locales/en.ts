@@ -204,6 +204,8 @@ export const en = {
   wind_gusts: 'gusts {n}',
   uncertain_high: 'High from {low} to {high}',
   uncertain_forecast: 'still uncertain',
+  precipitation_map: 'map',
+  precipitation_map_label: 'Precipitation map on Open-Meteo, opens in a new tab',
   approximately: 'about',
   wind_up_to: 'up to {n}',
   polar_day: 'Polar day',

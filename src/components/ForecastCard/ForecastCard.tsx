@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { Units, WeatherDaily, WeatherHourly } from '../../types'
+import type { Coords, Units, WeatherDaily, WeatherHourly } from '../../types'
 import {
   getHourlyForDay,
   formatHourLabel,
@@ -13,6 +13,7 @@ import {
   getAreaPath,
   getBarHeights,
   getCompassIndex,
+  getPrecipitationMapUrl,
 } from '../../utils'
 import type { HighSpread, HourlyEntry, OutdoorReason } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
@@ -76,6 +77,8 @@ interface ForecastCardProps {
   forecast: WeatherDaily
   hourly: WeatherHourly
   timezone: string
+  /** The city, for the link to the precipitation map */
+  coords: Coords
   /** Units of the forecast */
   units: Units
   /** How far apart the models put the daily highs; null when unknown */
@@ -89,6 +92,7 @@ export function ForecastCard({
   forecast,
   hourly,
   timezone,
+  coords,
   units,
   highSpread,
   selectedDayIndex,
@@ -349,6 +353,11 @@ export function ForecastCard({
             forecast={forecast}
             dayIndex={selectedDayIndex}
             uncertainHigh={uncertainHighs[selectedDayIndex]}
+            mapUrl={getPrecipitationMapUrl(
+              coords,
+              selectedDayIndex === 0 ? undefined : selectedDate,
+              timezone,
+            )}
             t={t}
           />
 

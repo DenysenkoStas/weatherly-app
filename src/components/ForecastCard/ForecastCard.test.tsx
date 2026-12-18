@@ -52,6 +52,7 @@ function Forecast({ hours = hourly, highSpread }: ForecastProps) {
       forecast={forecast}
       hourly={hours}
       timezone="UTC"
+      coords={{ lat: 49.59, lon: 34.55 }}
       units={{ temperature: 'celsius', wind: 'ms' }}
       highSpread={highSpread ?? null}
       selectedDayIndex={selectedDayIndex}
@@ -147,7 +148,7 @@ describe('ForecastCard day tabs', () => {
     expect(items()).toEqual([
       'Sunrise 07:40 – , Sunset 16:30',
       'UV 1, low',
-      'Precipitation: 0 mm',
+      'Precipitation: 0 mm · map ↗',
       'Strongest wind: 4 m/s, gusts 9',
     ])
 
@@ -155,13 +156,13 @@ describe('ForecastCard day tabs', () => {
     expect(items()).toEqual([
       'Sunrise 07:40 – , Sunset 16:30',
       'UV 3, moderate',
-      'Precipitation: 2.4 mm',
+      'Precipitation: 2.4 mm · map ↗',
       'Strongest wind: 7 m/s, gusts 14',
     ])
 
     // No sun, and values the model doesn't have are left out
     fireEvent.click(screen.getAllByRole('tab')[2])
-    expect(items()).toEqual(['Polar night', 'Precipitation: 5 mm', 'Strongest wind: 9 m/s'])
+    expect(items()).toEqual(['Polar night', 'Precipitation: 5 mm · map ↗', 'Strongest wind: 9 m/s'])
   })
 
   it('marks the days whose high the models disagree about', () => {
@@ -226,5 +227,19 @@ describe('ForecastCard day tabs', () => {
     const items = within(hours).getAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(items.filter((item) => item.getAttribute('aria-current') === 'time')).toHaveLength(1)
+  })
+
+  it('links the precipitation map of the selected day', () => {
+    render(<Forecast />)
+    const link = screen.getByRole('link', { name: en.precipitation_map_label })
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('href')).toBe(
+      'https://maps.open-meteo.com/?variable=precipitation#10/49.59/34.55',
+    )
+
+    fireEvent.click(screen.getByRole('tab', { name: /Wed 25/ }))
+    expect(link.getAttribute('href')).toBe(
+      'https://maps.open-meteo.com/?variable=precipitation&time=2026-11-25T1200#10/49.59/34.55',
+    )
   })
 })

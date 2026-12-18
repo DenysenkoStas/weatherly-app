@@ -204,6 +204,8 @@ export const uk = {
   wind_gusts: 'пориви {n}',
   uncertain_high: 'Удень від {low} до {high}',
   uncertain_forecast: 'прогноз ще неточний',
+  precipitation_map: 'карта',
+  precipitation_map_label: 'Карта опадів на Open-Meteo, відкриється в новій вкладці',
   approximately: 'приблизно',
   wind_up_to: 'до {n}',
   polar_day: 'Полярний день',

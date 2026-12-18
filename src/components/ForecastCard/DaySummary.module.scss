@@ -63,6 +63,20 @@
   color: var(--text-muted);
 }
 
+.mapLink {
+  border-radius: 2px;
+  font-weight: 400;
+  color: var(--accent);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+  }
+}
+
 .visuallyHidden {
   @include visually-hidden;
 }

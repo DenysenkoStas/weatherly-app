@@ -425,11 +425,12 @@ function App() {
                 <ForecastCardSkeleton />
               )}
 
-              {forecast && hourly && timezone && !weatherLoading && (
+              {forecast && hourly && timezone && displayCoords && !weatherLoading && (
                 <ForecastCard
                   forecast={forecast}
                   hourly={hourly}
                   timezone={timezone}
+                  coords={displayCoords}
                   units={shownUnits}
                   highSpread={highSpread}
                   selectedDayIndex={selectedDayIndex}

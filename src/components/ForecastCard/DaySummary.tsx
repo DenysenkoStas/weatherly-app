@@ -26,6 +26,8 @@ export interface DaySummaryTranslations extends Record<PolarState, string> {
   wind_unit: string
   uncertain_high: string
   uncertain_forecast: string
+  precipitation_map: string
+  precipitation_map_label: string
 }
 
 interface DaySummaryProps {
@@ -33,6 +35,8 @@ interface DaySummaryProps {
   dayIndex: number
   /** The range of the day's high when the models disagree about it */
   uncertainHigh: HighRange | null
+  /** Open-Meteo's precipitation map around the city for this day */
+  mapUrl: string
   t: DaySummaryTranslations
 }
 
@@ -58,9 +62,9 @@ function Item({ icon, className, iconClassName, children }: ItemProps) {
 
 /**
  * The whole selected day in one row: daylight, the strongest UV and wind, all precipitation;
- * for an uncertain day also the range of its high
+ * for an uncertain day also the range of its high. Next to the precipitation, a link to the map
  */
-export function DaySummary({ forecast, dayIndex, uncertainHigh, t }: DaySummaryProps) {
+export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: DaySummaryProps) {
   const clock = useClock()
   const polar = getPolarState(forecast.daylight_duration[dayIndex])
   const uv = forecast.uv_index_max[dayIndex]
@@ -93,6 +97,19 @@ export function DaySummary({ forecast, dayIndex, uncertainHigh, t }: DaySummaryP
         <Item icon={raindropIcon}>
           <span className={styles.visuallyHidden}>{t.precipitation_amount}: </span>
           {Number(precipitation.toFixed(1))} {t.precipitation_unit}
+          <span className={styles.note} aria-hidden="true">
+            {' · '}
+          </span>
+          <a
+            className={styles.mapLink}
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.precipitation_map_label}
+          >
+            {t.precipitation_map}
+            <span aria-hidden="true"> ↗</span>
+          </a>
         </Item>
       )}
       {wind !== null && (
