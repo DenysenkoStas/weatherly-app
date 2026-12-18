@@ -344,6 +344,7 @@ function App() {
                 className={`${styles.headerToggle} ${styles.headerToggleIcon}`}
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? t.theme_light : t.theme_dark}
+                title={theme === 'dark' ? t.theme_light : t.theme_dark}
               >
                 {theme === 'dark' ? (
                   <SunIcon className={styles.toggleIcon} />

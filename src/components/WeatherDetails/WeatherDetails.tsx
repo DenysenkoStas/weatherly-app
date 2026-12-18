@@ -48,6 +48,7 @@ export interface WeatherDetailsTranslations extends Record<PolarState, string> {
   daylight: string
   moon_phases: Record<MoonPhase, string>
   moon_illuminated: string
+  moon_title: string
   hours_short: string
   minutes_short: string
 }
@@ -105,7 +106,7 @@ export function WeatherDetails({ weather, sun, variant = 'inline', t }: WeatherD
   const moon = getMoonPhase(new Date())
 
   const moonPhase = (
-    <span className={styles.moon}>
+    <span className={styles.moon} title={t.moon_title}>
       <MeteoIcon className={styles.moonIcon} icon={getMoonIcon(moon.phase)} />
       {/* One block, so a narrow screen wraps the name and keeps "· 89%" with it */}
       <span className={styles.moonText}>

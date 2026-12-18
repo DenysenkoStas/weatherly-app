@@ -134,6 +134,7 @@ export function WeatherCard({
         className={`${styles.favorite}${isFavorite ? ` ${styles.favoriteActive}` : ''}`}
         onClick={onToggleFavorite}
         aria-label={isFavorite ? t.remove_favorite : t.add_favorite}
+        title={isFavorite ? t.remove_favorite : t.add_favorite}
       >
         {isFavorite ? '★' : '☆'}
       </button>

@@ -72,6 +72,7 @@ interface ForecastCardTranslations extends DaySummaryTranslations {
   approximately: string
   weather: Record<number, string>
   weather_unknown: string
+  uncertain_hint: string
 }
 
 interface ForecastCardProps {
@@ -283,10 +284,12 @@ export function ForecastCard({
                 icon={getWeatherIcon(forecast.weather_code[i])}
                 alt=""
                 aria-hidden
+                title={getWeatherLabel(forecast.weather_code[i], t.weather, t.weather_unknown)}
               />
               <span className={styles.dayTabTemps}>
                 <span
                   className={`${styles.dayTabMax} ${uncertainHighs[i] ? styles.dayTabMaxUncertain : ''}`}
+                  title={uncertainHighs[i] ? t.uncertain_hint : undefined}
                 >
                   {uncertainHighs[i] && (
                     <>
@@ -459,6 +462,7 @@ export function ForecastCard({
                     className={styles.hourIcon}
                     icon={getWeatherIcon(hour.weatherCode, hour.isDay)}
                     alt={getWeatherLabel(hour.weatherCode, t.weather, t.weather_unknown)}
+                    title={getWeatherLabel(hour.weatherCode, t.weather, t.weather_unknown)}
                   />
                   <span className={styles.hourValue}>{renderValue(hour)}</span>
                   {hour.precipitationProbability > 0 ? (

@@ -28,6 +28,8 @@ export interface DaySummaryTranslations extends Record<PolarState, string> {
   uncertain_forecast: string
   precipitation_map: string
   precipitation_map_label: string
+  daylight_hours: string
+  precipitation_day: string
 }
 
 interface DaySummaryProps {
@@ -44,12 +46,14 @@ interface ItemProps {
   icon: IconSources
   className?: string
   iconClassName?: string
+  /** Says what the value is: the icon alone may not */
+  title?: string
   children: ReactNode
 }
 
-function Item({ icon, className, iconClassName, children }: ItemProps) {
+function Item({ icon, className, iconClassName, title, children }: ItemProps) {
   return (
-    <li className={`${styles.item}${className ? ` ${className}` : ''}`}>
+    <li className={`${styles.item}${className ? ` ${className}` : ''}`} title={title}>
       <MeteoIcon
         className={`${styles.icon}${iconClassName ? ` ${iconClassName}` : ''}`}
         icon={icon}
@@ -74,7 +78,7 @@ export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: Day
 
   return (
     <ul className={styles.summary} aria-label={t.day_summary}>
-      <Item icon={sunriseIcon}>
+      <Item icon={sunriseIcon} title={polar ? undefined : t.daylight_hours}>
         {polar ? (
           t[polar]
         ) : (
@@ -94,7 +98,7 @@ export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: Day
         </Item>
       )}
       {precipitation !== null && (
-        <Item icon={raindropIcon}>
+        <Item icon={raindropIcon} title={t.precipitation_day}>
           <span className={styles.visuallyHidden}>{t.precipitation_amount}: </span>
           {Number(precipitation.toFixed(1))} {t.precipitation_unit}
           <span className={styles.note} aria-hidden="true">
@@ -106,6 +110,7 @@ export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: Day
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t.precipitation_map_label}
+            title={t.precipitation_map_label}
           >
             {t.precipitation_map}
             <span aria-hidden="true"> ↗</span>
@@ -113,7 +118,7 @@ export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: Day
         </Item>
       )}
       {wind !== null && (
-        <Item icon={windIcon} iconClassName={styles.windIcon}>
+        <Item icon={windIcon} iconClassName={styles.windIcon} title={t.max_wind}>
           <span className={styles.visuallyHidden}>{t.max_wind}: </span>
           {Math.round(wind)} {t.wind_unit}
           {gusts !== null && (
