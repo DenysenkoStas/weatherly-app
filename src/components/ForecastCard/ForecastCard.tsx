@@ -111,6 +111,7 @@ export function ForecastCard({
 
   const selectedDate = forecast.time[selectedDayIndex]
   const hours = useMemo(() => getHourlyForDay(hourly, selectedDate), [hourly, selectedDate])
+  const hourlyOverflow = useHorizontalScroll(hourlyScrollRef, hours.length)
   const selectedDateObj = new Date(selectedDate)
   const dayLabel = selectedDayIndex === 0 ? t.today : t.days_full[selectedDateObj.getUTCDay()]
   const dateLabel = `${selectedDateObj.getUTCDate()} ${t.months[selectedDateObj.getUTCMonth()]}`
@@ -372,6 +373,8 @@ export function ForecastCard({
           <div
             ref={hourlyScrollRef}
             className={styles.hourlyScroll}
+            data-fade-start={hourlyOverflow.start || undefined}
+            data-fade-end={hourlyOverflow.end || undefined}
             tabIndex={0}
             role="region"
             aria-label={t.hourly_forecast}

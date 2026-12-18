@@ -256,6 +256,7 @@
   gap: 4px;
   overflow-x: auto;
   @include thin-scrollbar;
+  @include edge-fade;
 
   // Inside the box: the card would cut an outer ring off
   &:focus-visible {
