@@ -14,7 +14,7 @@ const TILES: readonly { label: TileLabel; value: number; hint?: number }[] = [
   { label: 'feels_like', value: 40 },
   { label: 'humidity', value: 36 },
   { label: 'wind', value: 64, hint: 68 },
-  { label: 'pressure', value: 74 },
+  { label: 'pressure', value: 40, hint: 32 },
   { label: 'uv_index', value: 16, hint: 48 },
   { label: 'visibility', value: 46, hint: 36 },
 ]

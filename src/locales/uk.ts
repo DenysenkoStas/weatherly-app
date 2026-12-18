@@ -52,7 +52,7 @@ export const uk = {
   motion: 'Анімація',
   motion_modes: { auto: 'Авто', on: 'Увімк.', off: 'Вимк.' },
   pressure: 'Тиск',
-  pressure_unit: 'гПа',
+  pressure_units: { hpa: 'гПа', mmhg: 'мм рт. ст.' },
   uv_index: 'UV-індекс',
   uv_levels: {
     low: 'низький',

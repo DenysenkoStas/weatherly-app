@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import type { IconSources, WeatherCurrent } from '../../types'
+import type { IconSources, PressureUnit, WeatherCurrent } from '../../types'
 import {
   formatDuration,
   formatClock,
+  formatPressure,
   getCompassIndex,
   getDaylightProgress,
   getMoonPhase,
@@ -34,7 +35,7 @@ export interface WeatherDetailsTranslations extends Record<PolarState, string> {
   wind_unit: string
   temp_unit: string
   pressure: string
-  pressure_unit: string
+  pressure_units: Record<PressureUnit, string>
   uv_index: string
   uv_levels: Record<UvLevel, string>
   visibility: string
@@ -62,6 +63,7 @@ export interface SunTimes {
 interface WeatherDetailsProps {
   weather: WeatherCurrent
   sun: SunTimes | null
+  pressureUnit: PressureUnit
   t: WeatherDetailsTranslations
 }
 
@@ -90,7 +92,7 @@ function Detail({ icon, iconClassName, label, value, hint }: DetailProps) {
   )
 }
 
-export function WeatherDetails({ weather, sun, t }: WeatherDetailsProps) {
+export function WeatherDetails({ weather, sun, pressureUnit, t }: WeatherDetailsProps) {
   const clock = useClock()
   const direction = t.directions[getCompassIndex(weather.wind_direction_10m)]
   const wind = Math.round(weather.wind_speed_10m)
@@ -165,7 +167,9 @@ export function WeatherDetails({ weather, sun, t }: WeatherDetailsProps) {
         <Detail
           icon={barometerIcon}
           label={t.pressure}
-          value={`${Math.round(weather.pressure_msl)} ${t.pressure_unit}`}
+          value={formatPressure(weather.pressure_msl, pressureUnit)}
+          // Under the number: "765 мм рт. ст." is too wide for a tile on a narrow screen
+          hint={t.pressure_units[pressureUnit]}
         />
         <Detail
           icon={uvIndexIcon}

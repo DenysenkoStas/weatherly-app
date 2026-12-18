@@ -1,10 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { Motion, TemperatureUnit, TimeFormat, Units, WindUnit } from '../../types'
+import type {
+  Motion,
+  PressureUnit,
+  TemperatureUnit,
+  TimeFormat,
+  Units,
+  WindUnit,
+} from '../../types'
 import { SettingsIcon } from '../ThemeIcons'
 import styles from './SettingsMenu.module.scss'
 
 const TEMPERATURE_UNITS: readonly TemperatureUnit[] = ['celsius', 'fahrenheit']
 const WIND_UNITS: readonly WindUnit[] = ['ms', 'kmh']
+const PRESSURE_UNITS: readonly PressureUnit[] = ['hpa', 'mmhg']
 const TIME_FORMATS: readonly TimeFormat[] = ['auto', '12h', '24h']
 const MOTION_MODES: readonly Motion[] = ['auto', 'on', 'off']
 
@@ -14,6 +22,8 @@ interface SettingsMenuTranslations {
   wind: string
   temp_units: Record<TemperatureUnit, string>
   wind_units: Record<WindUnit, string>
+  pressure: string
+  pressure_units: Record<PressureUnit, string>
   time_format: string
   time_formats: Record<TimeFormat, string>
   motion: string
@@ -24,6 +34,8 @@ interface SettingsMenuProps {
   units: Units
   onTemperatureChange: (unit: TemperatureUnit) => void
   onWindChange: (unit: WindUnit) => void
+  pressureUnit: PressureUnit
+  onPressureChange: (unit: PressureUnit) => void
   timeFormat: TimeFormat
   onTimeFormatChange: (timeFormat: TimeFormat) => void
   motion: Motion
@@ -77,6 +89,8 @@ export function SettingsMenu({
   units,
   onTemperatureChange,
   onWindChange,
+  pressureUnit,
+  onPressureChange,
   timeFormat,
   onTimeFormatChange,
   motion,
@@ -110,7 +124,7 @@ export function SettingsMenu({
     }
   }, [isOpen])
 
-  const summary = `${t.temp_units[units.temperature]}, ${t.wind_units[units.wind]}`
+  const summary = `${t.temp_units[units.temperature]}, ${t.wind_units[units.wind]}, ${t.pressure_units[pressureUnit]}`
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -144,6 +158,14 @@ export function SettingsMenu({
             value={units.wind}
             labels={t.wind_units}
             onChange={onWindChange}
+          />
+          <OptionGroup
+            name={`${menuId}-pressure`}
+            legend={t.pressure}
+            options={PRESSURE_UNITS}
+            value={pressureUnit}
+            labels={t.pressure_units}
+            onChange={onPressureChange}
           />
           <OptionGroup
             name={`${menuId}-time`}

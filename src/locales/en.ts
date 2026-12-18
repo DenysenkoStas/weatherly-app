@@ -52,7 +52,7 @@ export const en = {
   motion: 'Animation',
   motion_modes: { auto: 'Auto', on: 'On', off: 'Off' },
   pressure: 'Pressure',
-  pressure_unit: 'hPa',
+  pressure_units: { hpa: 'hPa', mmhg: 'mmHg' },
   uv_index: 'UV index',
   uv_levels: {
     low: 'low',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import type { WeatherCurrent } from '../../types'
+import { cleanup, render, screen } from '@testing-library/react'
+import type { PressureUnit, WeatherCurrent } from '../../types'
 import { en } from '../../locales'
 import { WeatherDetails } from './WeatherDetails'
 
@@ -19,11 +19,16 @@ const weather: WeatherCurrent = {
   weather_code: 3,
 }
 
-function renderDetails(daylightDuration: number, current: Partial<WeatherCurrent> = {}) {
+function renderDetails(
+  daylightDuration: number,
+  current: Partial<WeatherCurrent> = {},
+  pressureUnit: PressureUnit = 'hpa',
+) {
   render(
     <WeatherDetails
       weather={{ ...weather, ...current }}
       sun={{ sunrise: '2026-12-17T07:40', sunset: '2026-12-17T16:30', daylightDuration }}
+      pressureUnit={pressureUnit}
       t={{ ...en, temp_unit: '°C', wind_unit: 'm/s' }}
     />,
   )
@@ -73,5 +78,18 @@ describe('WeatherDetails gusts and visibility', () => {
 
     expect(screen.getByText(value)).toBeTruthy()
     expect(screen.getByText(en.visibility_levels[level])).toBeTruthy()
+  })
+})
+
+describe('WeatherDetails pressure', () => {
+  it('shows hPa or millimetres of mercury under the number', () => {
+    renderDetails(31_800)
+    expect(screen.getByText('1010')).toBeTruthy()
+    expect(screen.getByText(en.pressure_units.hpa)).toBeTruthy()
+    cleanup()
+
+    renderDetails(31_800, {}, 'mmhg')
+    expect(screen.getByText('758')).toBeTruthy()
+    expect(screen.getByText(en.pressure_units.mmhg)).toBeTruthy()
   })
 })

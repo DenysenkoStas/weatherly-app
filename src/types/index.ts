@@ -8,6 +8,8 @@ export type Motion = 'auto' | 'on' | 'off'
 export type TimeFormat = 'auto' | '12h' | '24h'
 export type TemperatureUnit = 'celsius' | 'fahrenheit'
 export type WindUnit = 'ms' | 'kmh'
+/** Shown only: the API always answers in hPa */
+export type PressureUnit = 'hpa' | 'mmhg'
 
 export interface Units {
   temperature: TemperatureUnit

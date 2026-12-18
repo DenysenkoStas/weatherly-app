@@ -119,7 +119,7 @@ describe('App', () => {
     localStorage.setItem('weatherly_last_location', JSON.stringify({ lat: 49.59, lon: 34.55 }))
 
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s` }))
+    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s, hPa` }))
     fireEvent.click(screen.getByRole('radio', { name: '°F' }))
     fireEvent.click(screen.getByRole('radio', { name: 'km/h' }))
 
@@ -128,12 +128,27 @@ describe('App', () => {
       .filter((url) => url.startsWith('https://api.open-meteo.com/'))
     expect(weatherUrls.at(-1)).toContain('temperature_unit=fahrenheit')
     expect(weatherUrls.at(-1)).toContain('wind_speed_unit=kmh')
-    expect(screen.getByRole('button', { name: `${en.settings}: °F, km/h` })).toBeTruthy()
+    expect(screen.getByRole('button', { name: `${en.settings}: °F, km/h, hPa` })).toBeTruthy()
+  })
+
+  it('switches the pressure unit without asking the API again', () => {
+    const fetchMock = vi.fn<typeof fetch>(() => new Promise<Response>(() => {}))
+    vi.stubGlobal('fetch', fetchMock)
+    localStorage.setItem('weatherly_last_location', JSON.stringify({ lat: 49.59, lon: 34.55 }))
+
+    render(<App />)
+    const requests = fetchMock.mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s, hPa` }))
+    fireEvent.click(screen.getByRole('radio', { name: en.pressure_units.mmhg }))
+
+    expect(fetchMock.mock.calls.length).toBe(requests)
+    expect(localStorage.getItem('weatherly-pressure')).toBe('mmhg')
+    expect(screen.getByRole('button', { name: `${en.settings}: °C, m/s, mmHg` })).toBeTruthy()
   })
 
   it('turns the animation off from the settings menu', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s` }))
+    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s, hPa` }))
 
     // The time format group has an "Auto" option too: look inside the animation group
     const animation = within(screen.getByRole('group', { name: en.motion }))
@@ -149,7 +164,7 @@ describe('App', () => {
 
   it('switches to a 12-hour clock from the settings menu', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s` }))
+    fireEvent.click(screen.getByRole('button', { name: `${en.settings}: °C, m/s, hPa` }))
 
     const time = within(screen.getByRole('group', { name: en.time_format }))
     fireEvent.click(time.getByRole('radio', { name: en.time_formats['12h'] }))

@@ -11,6 +11,7 @@ import { useAirQuality } from './hooks/useAirQuality'
 import { useUnits } from './hooks/useUnits'
 import { MotionContext, useMotion } from './hooks/useMotion'
 import { ClockContext, getClock, useTimeFormat } from './hooks/useTimeFormat'
+import { usePressureUnit } from './hooks/usePressureUnit'
 import { SearchBar } from './components/SearchBar'
 import { WeatherCard } from './components/WeatherCard'
 import { WeatherCardSkeleton } from './components/WeatherCardSkeleton'
@@ -57,6 +58,7 @@ function App() {
   const { units, setTemperatureUnit, setWindUnit } = useUnits()
   const { motion, setMotion } = useMotion()
   const { timeFormat, setTimeFormat } = useTimeFormat()
+  const { pressureUnit, setPressureUnit } = usePressureUnit()
   const clock = useMemo(() => getClock(timeFormat, language), [timeFormat, language])
   const { results, loading: geoLoading, error: geoError, search, reset } = useGeocoding(language)
   const {
@@ -330,6 +332,8 @@ function App() {
                 units={units}
                 onTemperatureChange={setTemperatureUnit}
                 onWindChange={setWindUnit}
+                pressureUnit={pressureUnit}
+                onPressureChange={setPressureUnit}
                 timeFormat={timeFormat}
                 onTimeFormatChange={setTimeFormat}
                 motion={motion}
@@ -441,7 +445,14 @@ function App() {
             {(showWeatherSkeleton || showWeather) && (
               <div className={styles.wide}>
                 {showWeatherSkeleton && <WeatherDetailsSkeleton t={t} />}
-                {showWeather && <WeatherDetails weather={weather} sun={sun} t={tWithUnits} />}
+                {showWeather && (
+                  <WeatherDetails
+                    weather={weather}
+                    sun={sun}
+                    pressureUnit={pressureUnit}
+                    t={tWithUnits}
+                  />
+                )}
               </div>
             )}
 
