@@ -146,15 +146,17 @@
 }
 
 // Narrow cards: the view switch spans a row under the day heading.
-// From $forecast-row: the day on the left, the switch on the right, as tall as the plain
+// From $desktop: the day on the left, the switch on the right, as tall as the plain
 // heading was (45px). By width, not by wrapping, so the skeleton can match it.
+// Below $desktop the card is at most 480px wide: a long day with a unit
+// ("Wednesday 30 December · m/s") doesn't fit next to the four options there.
 .hourlyHeader {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 14px 16px 10px;
 
-  @media (min-width: $forecast-row) {
+  @media (min-width: $desktop) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -186,7 +188,7 @@
   grid-auto-flow: column;
   gap: 2px;
 
-  @media (min-width: $forecast-row) {
+  @media (min-width: $desktop) {
     grid-auto-columns: auto;
   }
 

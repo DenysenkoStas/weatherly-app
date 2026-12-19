@@ -47,6 +47,8 @@
   align-items: baseline;
   gap: 10px;
   margin: 0;
+  // As tall as the skeleton's bone: the baseline-aligned line otherwise varies with the font
+  height: 32px;
 }
 
 .aqi {

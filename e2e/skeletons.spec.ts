@@ -16,6 +16,10 @@ const TOLERANCE = 1
 // line, which the skeleton can't know; the sun block and the card's height aren't compared there
 const SUN_MAY_WRAP = [320]
 
+// Known: at 320px the day summary's wind ("3 м/с, пориви 8") wraps with wider fonts, such as
+// DejaVu Sans on the CI runner; there the forecast is compared without the summary
+const SUMMARY_MAY_WRAP = [320]
+
 function expectClose(actual: number, expected: number, what: string) {
   expect(Math.abs(actual - expected), `${what}: ${actual} vs ${expected}`).toBeLessThanOrEqual(
     TOLERANCE,
@@ -31,6 +35,8 @@ interface Box {
 
 interface Layout {
   forecast: Box
+  // The day summary under the hourly heading
+  summary: Box
   // Taken by the scrollbars of the forecast's rows; 0 where they float over the content
   scrollbars: number
   details: Box
@@ -70,6 +76,7 @@ async function measure(page: Page): Promise<Layout> {
 
     return {
       forecast: box(forecast),
+      summary: box(forecast.querySelector('[class*="_summary_"]')!),
       scrollbars,
       details: box(details),
       tiles: [...grid.children].map((tile) => box(tile, details)),
@@ -110,7 +117,15 @@ for (const width of WIDTHS) {
 
     // The skeleton always keeps room for two thin scrollbars where a mouse is used
     const reserved = touch ? 0 : 20 - real.scrollbars
-    expectClose(skeleton.forecast.height, real.forecast.height + reserved, 'forecast')
+    if (SUMMARY_MAY_WRAP.includes(width)) {
+      expectClose(
+        skeleton.forecast.height - skeleton.summary.height,
+        real.forecast.height + reserved - real.summary.height,
+        'forecast without the summary',
+      )
+    } else {
+      expectClose(skeleton.forecast.height, real.forecast.height + reserved, 'forecast')
+    }
 
     skeleton.tiles.forEach((tile, i) => {
       expectClose(tile.top, real.tiles[i].top, `tile ${i + 1} top`)
