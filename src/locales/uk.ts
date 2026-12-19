@@ -283,6 +283,9 @@ export const uk = {
     icons: 'Іконки',
     source: 'Вихідний код на GitHub',
     new_tab: 'відкриється в новій вкладці',
+    shortcuts: 'Клавіші',
+    shortcut_search: 'пошук',
+    shortcut_days: 'попередній і наступний день',
   },
   weather,
 } as const

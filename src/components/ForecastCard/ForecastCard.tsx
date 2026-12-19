@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { Coords, Units, WeatherDaily, WeatherHourly } from '../../types'
 import {
@@ -14,6 +14,7 @@ import {
   getBarHeights,
   getCompassIndex,
   getPrecipitationMapUrl,
+  isPageShortcut,
 } from '../../utils'
 import type { HighSpread, HourlyEntry, OutdoorReason } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
@@ -232,6 +233,24 @@ export function ForecastCard({
     if (hiddenStart > 0) picker.scrollLeft -= hiddenStart
     else if (hiddenEnd > 0) picker.scrollLeft += hiddenEnd
   }, [selectedDayIndex])
+
+  // ← → with nothing focused (after a click on the page): the previous or the next day.
+  // Focused tabs, radios and the scrollable hours keep their own arrow keys
+  const dayCount = forecast.time.length
+  useEffect(() => {
+    const handleShortcut = (event: globalThis.KeyboardEvent) => {
+      const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
+      if (!step || event.shiftKey || event.target !== document.body || !isPageShortcut(event)) {
+        return
+      }
+      const next = selectedDayIndex + step
+      if (next < 0 || next >= dayCount) return
+      event.preventDefault()
+      onSelectDay(next)
+    }
+    document.addEventListener('keydown', handleShortcut)
+    return () => document.removeEventListener('keydown', handleShortcut)
+  }, [selectedDayIndex, dayCount, onSelectDay])
 
   // Tabs pattern: one Tab stop for the whole row, arrows and Home/End pick the day
   const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

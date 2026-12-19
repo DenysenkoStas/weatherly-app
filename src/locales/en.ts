@@ -283,6 +283,9 @@ export const en = {
     icons: 'Icons',
     source: 'Source code on GitHub',
     new_tab: 'opens in a new tab',
+    shortcuts: 'Keys',
+    shortcut_search: 'search',
+    shortcut_days: 'previous and next day',
   },
   weather,
 } as const

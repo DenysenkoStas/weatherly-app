@@ -103,3 +103,27 @@ describe('SearchBar recent cities', () => {
     expect(input.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('SearchBar shortcut', () => {
+  it('focuses the field with "/" from the page', () => {
+    const input = renderSearch()
+
+    fireEvent.keyDown(document.body, { key: '/' })
+    expect(document.activeElement).toBe(input)
+  })
+
+  it('takes the "/" key of the Ukrainian layout, which types "."', () => {
+    const input = renderSearch()
+
+    fireEvent.keyDown(document.body, { key: '.', code: 'Slash' })
+    expect(document.activeElement).toBe(input)
+  })
+
+  it('leaves "?" and keys with Ctrl alone', () => {
+    const input = renderSearch()
+
+    fireEvent.keyDown(document.body, { key: '?', code: 'Slash', shiftKey: true })
+    fireEvent.keyDown(document.body, { key: '/', ctrlKey: true })
+    expect(document.activeElement).not.toBe(input)
+  })
+})

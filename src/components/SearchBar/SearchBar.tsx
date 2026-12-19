@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { CityList } from '../CityList'
 import type { GeoResult } from '../../types'
+import { isPageShortcut } from '../../utils'
 import styles from './SearchBar.module.scss'
 
 interface SearchBarProps {
@@ -63,6 +64,19 @@ export function SearchBar({
   useEffect(() => {
     onSearchRef.current = onSearch
   }, [onSearch])
+
+  // "/" from anywhere on the page. The same key gives "." in the Ukrainian layout, so the
+  // physical key counts too ("?" with Shift doesn't)
+  useEffect(() => {
+    const handleShortcut = (event: globalThis.KeyboardEvent) => {
+      const slash = event.key === '/' || (event.code === 'Slash' && !event.shiftKey)
+      if (!slash || !isPageShortcut(event)) return
+      event.preventDefault()
+      inputRef.current?.focus()
+    }
+    document.addEventListener('keydown', handleShortcut)
+    return () => document.removeEventListener('keydown', handleShortcut)
+  }, [])
 
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -183,6 +197,7 @@ export function SearchBar({
           aria-label={placeholder}
           aria-busy={loading}
           aria-autocomplete="list"
+          aria-keyshortcuts="/"
           aria-haspopup="listbox"
           aria-expanded={isDropdownOpen}
           aria-controls={isDropdownOpen && options.length > 0 ? listboxId : undefined}

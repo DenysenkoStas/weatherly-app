@@ -122,6 +122,28 @@ describe('ForecastCard day tabs', () => {
     expect(document.activeElement).toBe(tabs[0])
   })
 
+  it('moves between days with the arrow keys when nothing is focused', () => {
+    render(<Forecast />)
+    const tabs = screen.getAllByRole('tab')
+    const selected = () => tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
+
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
+    expect(selected()).toBe(2)
+
+    // Stops at the last day instead of wrapping around: no focused tab shows where it is
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
+    expect(selected()).toBe(2)
+
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
+    expect(selected()).toBe(1)
+
+    // A focused control keeps its own arrows
+    const radio = screen.getAllByRole('radio')[0]
+    fireEvent.keyDown(radio, { key: 'ArrowLeft' })
+    expect(selected()).toBe(1)
+  })
+
   it('switches the hourly values between temperature, feels like, wind and precipitation', () => {
     render(<Forecast />)
     const hours = screen.getByRole('region', { name: en.hourly_forecast })

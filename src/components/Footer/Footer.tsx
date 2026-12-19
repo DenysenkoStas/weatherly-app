@@ -22,6 +22,9 @@ interface FooterTranslations {
     icons: string
     source: string
     new_tab: string
+    shortcuts: string
+    shortcut_search: string
+    shortcut_days: string
   }
 }
 
@@ -130,6 +133,13 @@ export function Footer({ t }: FooterProps) {
               </li>
             ))}
           </ul>
+
+          {/* Only where there is a keyboard to press them */}
+          <p className={styles.shortcuts}>
+            {about.shortcuts}: <kbd className={styles.key}>/</kbd> — {about.shortcut_search},{' '}
+            <kbd className={styles.key}>←</kbd> <kbd className={styles.key}>→</kbd> —{' '}
+            {about.shortcut_days}
+          </p>
 
           <p className={styles.credits}>
             {about.weather_data}:{' '}

@@ -179,6 +179,31 @@
   color: var(--text-muted);
 }
 
+.shortcuts {
+  display: none;
+  // The last feature's 16px above; 16px down to the line before the credits, as below it
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+}
+
+.key {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 4px;
+  font: inherit;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
 .credits {
   margin-top: 4px;
   padding-top: 16px;
