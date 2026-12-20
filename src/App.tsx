@@ -304,10 +304,11 @@ function App() {
     focusCompareButtonRef.current = true
     setCompare(null)
   }, [])
+  // A render with the comparison still open (begun before the close) only waits
   useEffect(() => {
-    if (!focusCompareButtonRef.current) return
+    if (!focusCompareButtonRef.current || compare) return
     const button = document.getElementById(COMPARE_BUTTON_ID)
-    if (compare || (document.activeElement && document.activeElement !== document.body)) {
+    if (document.activeElement && document.activeElement !== document.body) {
       focusCompareButtonRef.current = false
     } else if (button) {
       focusCompareButtonRef.current = false
