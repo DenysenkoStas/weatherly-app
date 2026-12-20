@@ -117,6 +117,23 @@ describe('CompareView', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
+  it('closes on Escape, unless something else handles it or the focus is in a field', () => {
+    const { onClose } = renderView()
+    const field = document.body.appendChild(document.createElement('input'))
+    fireEvent.keyDown(field, { key: 'Escape' })
+    field.remove()
+    // Closing the search list or the settings menu prevents the default
+    document.addEventListener('keydown', (event) => event.preventDefault(), {
+      capture: true,
+      once: true,
+    })
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('takes the focus when asked, not when opened from a link', () => {
     renderView()
     expect(document.activeElement).toBe(document.body)

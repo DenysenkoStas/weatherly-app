@@ -153,6 +153,8 @@ export function SearchBar({
   // Also from the button in the list: the focus goes back to the field
   const handleEscape = (event: React.KeyboardEvent) => {
     if (event.key !== 'Escape') return
+    // Handled: the comparison closes on Escape only when nothing else does
+    event.preventDefault()
     inputRef.current?.focus()
     setIsExpanded(false)
     setActiveIndex(-1)

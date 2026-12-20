@@ -112,15 +112,18 @@ export function SettingsMenu({
     }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      // Handled: the comparison behind the menu stays open
+      event.preventDefault()
       setIsOpen(false)
       buttonRef.current?.focus()
     }
 
     document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
+    // Capture: runs before the page's own Escape (closing the comparison)
+    document.addEventListener('keydown', handleKeyDown, true)
     return () => {
       document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleKeyDown, true)
     }
   }, [isOpen])
 

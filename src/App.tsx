@@ -296,10 +296,24 @@ function App() {
   }, [])
 
   // Back to the city's cards, with the focus on the button that opened the comparison
+  // The focus goes back to the ⇄ button once it is rendered again: the city's card may still be
+  // a skeleton (e.g. opened from a link with `vs`), and after Escape React renders after the next
+  // animation frame. Not if the focus went somewhere else meanwhile
+  const focusCompareButtonRef = useRef(false)
   const handleCloseCompare = useCallback(() => {
+    focusCompareButtonRef.current = true
     setCompare(null)
-    requestAnimationFrame(() => document.getElementById(COMPARE_BUTTON_ID)?.focus())
   }, [])
+  useEffect(() => {
+    if (!focusCompareButtonRef.current) return
+    const button = document.getElementById(COMPARE_BUTTON_ID)
+    if (compare || (document.activeElement && document.activeElement !== document.body)) {
+      focusCompareButtonRef.current = false
+    } else if (button) {
+      focusCompareButtonRef.current = false
+      button.focus()
+    }
+  })
 
   // In comparison mode a favorite chip fills the second city
   const handleChipSelect = useCallback(

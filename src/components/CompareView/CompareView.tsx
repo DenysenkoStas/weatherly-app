@@ -15,6 +15,7 @@ import {
   getWeatherLabel,
 } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
+import { isPageShortcut } from '../../utils/shortcuts'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './CompareView.module.scss'
@@ -93,6 +94,16 @@ export function CompareView({
   useEffect(() => {
     if (focusKey > 0) sectionRef.current?.focus({ preventScroll: true })
   }, [focusKey])
+
+  // Escape closes the comparison, unless it is closing something else: the search list, the
+  // settings menu (both prevent the default) or the About window, or the focus is in a field
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isPageShortcut(event)) onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
   const tempUnit = t.temp_units[units.temperature]
   const windUnit = t.wind_units[units.wind]
   const ready = isReady(first) && isReady(second)
