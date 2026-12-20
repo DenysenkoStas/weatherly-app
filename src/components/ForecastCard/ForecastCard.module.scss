@@ -52,8 +52,12 @@
     border-color 0.15s,
     color 0.15s;
 
-  &:hover {
-    background: var(--surface-hover);
+  // Only with a mouse: a touch screen keeps :hover on the last tapped tab,
+  // which would stay lit next to a day picked in the 16-day overview
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
   }
 
   &:focus-visible {
@@ -68,14 +72,23 @@
 }
 
 // The muted min and the blue chance fall short of 4.5:1 on the lighter hover/selected background
-.dayTab:hover,
-.dayTabSelected {
+@mixin readable-on-highlight {
   .dayTabMin {
     color: var(--text);
   }
 
   .dayTabPrecip {
     color: var(--accent-hover);
+  }
+}
+
+.dayTabSelected {
+  @include readable-on-highlight;
+}
+
+@media (hover: hover) {
+  .dayTab:hover {
+    @include readable-on-highlight;
   }
 }
 

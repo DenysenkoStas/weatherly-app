@@ -43,9 +43,13 @@
     border-color 0.2s,
     color 0.2s;
 
-  &:hover {
-    color: var(--amber);
-    border-color: var(--amber);
+  // Only with a mouse: a touch screen keeps :hover on the last tapped chip,
+  // which would stay lit next to the active one after a swipe to another city
+  @media (hover: hover) {
+    &:hover {
+      color: var(--amber);
+      border-color: var(--amber);
+    }
   }
 }
 
@@ -96,8 +100,10 @@
     grid-area: icon;
   }
 
-  &:hover {
-    color: var(--danger);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--danger);
+    }
   }
 }
 
@@ -118,14 +124,22 @@
 }
 
 // Hover the chip (or focus the button with the keyboard) to reveal the cross
-.item:hover .star,
 .remove:focus-visible .star {
   visibility: hidden;
 }
 
-.item:hover .cross,
 .remove:focus-visible .cross {
   visibility: visible;
+}
+
+@media (hover: hover) {
+  .item:hover .star {
+    visibility: hidden;
+  }
+
+  .item:hover .cross {
+    visibility: visible;
+  }
 }
 
 // No hover on touch screens: show the cross right away

@@ -68,9 +68,17 @@ test('a swipe on the current weather goes through the location and the favorites
   await expect(page).toHaveURL(/lat=50\.45/)
   await expect(chips.getByRole('button', { name: /^Київ/ })).toHaveAttribute('aria-current', 'true')
 
+  // A tapped chip must not stay lit (a touch screen keeps :hover on it) once a swipe moves on
+  await chips.getByRole('button', { name: /^Київ/ }).tap()
   await swipe(page, cdp, -200)
   await expect(page).toHaveURL(/lat=49\.59/)
   await expect(heading(page, 'Полтава')).toBeVisible()
+  const chipColor = (name: RegExp) =>
+    chips
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('button', { name }) })
+      .evaluate((item) => getComputedStyle(item).borderColor)
+  await expect.poll(() => chipColor(/^Київ/)).not.toBe(await chipColor(/^Полтава/))
 
   // The last favorite: nowhere further
   await swipe(page, cdp, -200)

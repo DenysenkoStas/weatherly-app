@@ -98,14 +98,23 @@
 }
 
 // The muted min and the blue chance fall short of 4.5:1 on the lighter hover/selected background
-.selected,
-.row:hover {
+@mixin readable-on-highlight {
   .min {
     color: var(--text);
   }
 
   .chance {
     color: var(--accent-hover);
+  }
+}
+
+.selected {
+  @include readable-on-highlight;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    @include readable-on-highlight;
   }
 }
 
