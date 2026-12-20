@@ -34,8 +34,9 @@ describe('Footer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'About Weatherly' }))
     const dialog = screen.getByRole('dialog', { name: 'About Weatherly' })
-    // The feature list is loaded on demand
-    const features = await within(dialog).findAllByRole('listitem')
+    // The feature list is loaded on demand. Its first import is transformed in the middle of the
+    // whole run, which on Windows takes longer than the default 1 s
+    const features = await within(dialog).findAllByRole('listitem', {}, { timeout: 5000 })
     expect(features).toHaveLength(Object.keys(en.about.features).length)
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
