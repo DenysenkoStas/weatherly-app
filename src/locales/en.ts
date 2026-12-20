@@ -200,6 +200,8 @@ export const en = {
   today: 'Today',
   forecast_days: 'Forecast days',
   forecast: 'Forecast',
+  days_overview: '{n}-day forecast',
+  temperature_range: '{min} to {max}',
   day_summary: 'Day summary',
   uv_short: 'UV',
   max_wind: 'Strongest wind',

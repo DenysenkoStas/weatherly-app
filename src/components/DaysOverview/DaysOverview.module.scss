@@ -1,0 +1,192 @@
+@use '../../styles/a11y' as *;
+@use '../../styles/breakpoints' as *;
+
+// Keep in sync with DaysOverviewSkeleton.module.scss
+.card {
+  margin-top: 16px;
+  padding: 20px 16px 12px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+
+  @media (max-width: 400px) {
+    padding-inline: 8px;
+  }
+}
+
+.title {
+  margin: 0 0 8px;
+  padding-inline: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+
+  @media (max-width: 400px) {
+    padding-inline: 16px;
+  }
+}
+
+// One column on narrow cards; from $desktop two columns, the days going down the first
+.list {
+  display: flex;
+  flex-direction: column;
+  // Apart, so a hovered row doesn't merge with the selected one
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: $desktop) {
+    display: grid;
+    grid-template-rows: repeat(8, auto);
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: column;
+    gap: 4px 32px;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 72px 64px 36px minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 8px;
+  padding: 0 8px;
+  width: 100%;
+  // Fixed, so the skeleton matches whatever the font; with the gap, a 40px step as before
+  height: 36px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  @media (max-width: 400px) {
+    grid-template-columns: 62px 52px 32px minmax(0, 1fr) 40px;
+    column-gap: 6px;
+    font-size: 13px;
+  }
+}
+
+.selected {
+  background: var(--surface-hover);
+
+  .label {
+    font-weight: 600;
+    color: var(--text-heading);
+  }
+}
+
+// The muted min and the blue chance fall short of 4.5:1 on the lighter hover/selected background
+.selected,
+.row:hover {
+  .min {
+    color: var(--text);
+  }
+
+  .chance {
+    color: var(--accent-hover);
+  }
+}
+
+.label {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  @media (max-width: 400px) {
+    font-size: 12px;
+  }
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  filter: var(--icon-filter);
+
+  @media (max-width: 400px) {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.chance {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.min {
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.max {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+// Like the day tabs: a lighter number after "≈"
+.uncertain {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.track {
+  position: relative;
+  height: 5px;
+  // Seen on the card and on the highlighted row alike
+  background: color-mix(in srgb, var(--text-muted) 25%, transparent);
+  border-radius: 3px;
+}
+
+.range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--text-heading);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}

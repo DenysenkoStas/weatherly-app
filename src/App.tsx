@@ -19,6 +19,8 @@ import { WeatherDetails } from './components/WeatherDetails'
 import { WeatherDetailsSkeleton } from './components/WeatherDetailsSkeleton'
 import { ForecastCard } from './components/ForecastCard'
 import { ForecastCardSkeleton } from './components/ForecastCardSkeleton'
+import { DaysOverview } from './components/DaysOverview'
+import { DaysOverviewSkeleton } from './components/DaysOverviewSkeleton'
 import { FavoritesList } from './components/FavoritesList'
 import { EmptyState } from './components/EmptyState'
 import { AirQualityCard } from './components/AirQualityCard'
@@ -110,6 +112,23 @@ function App() {
   const setSelectedDayIndex = useCallback((index: number) => {
     setDaySelection((prev) => ({ ...prev, index }))
   }, [])
+
+  const forecastRef = useRef<HTMLDivElement>(null)
+
+  // A day picked in the overview: show its hours in the forecast card, focus on its tab
+  const handleOverviewSelect = useCallback(
+    (index: number) => {
+      setSelectedDayIndex(index)
+      document.getElementById(`forecast-day-${index}`)?.focus({ preventScroll: true })
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const smooth = motion === 'on' || (motion === 'auto' && !reduce)
+      forecastRef.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: smooth ? 'smooth' : 'auto',
+      })
+    },
+    [motion, setSelectedDayIndex],
+  )
 
   // Units the weather was last requested in: a city change reads them without refetching on unit changes
   const unitsRef = useRef(units)
@@ -241,6 +260,9 @@ function App() {
   const showWeatherSkeleton =
     weatherLoading || locatingFromScratch || (!!displayCoords && (!weather || !cityName))
   const showWeather = !!weather && !!cityName && !!updatedAt && !weatherLoading
+  const showForecastSkeleton =
+    weatherLoading || locatingFromScratch || (!!displayCoords && !forecast)
+  const showForecast = !!forecast && !!hourly && !!timezone && !!displayCoords && !weatherLoading
   const sun = forecast
     ? {
         sunrise: forecast.sunrise[0],
@@ -412,7 +434,7 @@ function App() {
               )}
             </div>
 
-            <div className={styles.aside}>
+            <div ref={forecastRef} className={styles.aside}>
               {showEmptyState && (
                 <EmptyState
                   canLocate={geolocSupported}
@@ -423,11 +445,9 @@ function App() {
                 />
               )}
 
-              {(weatherLoading || locatingFromScratch || (!!displayCoords && !forecast)) && (
-                <ForecastCardSkeleton />
-              )}
+              {showForecastSkeleton && <ForecastCardSkeleton />}
 
-              {forecast && hourly && timezone && displayCoords && !weatherLoading && (
+              {showForecast && (
                 <ForecastCard
                   forecast={forecast}
                   hourly={hourly}
@@ -451,6 +471,23 @@ function App() {
                     sun={sun}
                     pressureUnit={pressureUnit}
                     t={tWithUnits}
+                  />
+                )}
+              </div>
+            )}
+
+            {(showForecastSkeleton || showForecast) && (
+              <div className={styles.wide}>
+                {showForecastSkeleton && <DaysOverviewSkeleton />}
+                {showForecast && (
+                  <DaysOverview
+                    forecast={forecast}
+                    unit={shownUnits.temperature}
+                    current={showWeather ? weather.temperature_2m : null}
+                    highSpread={highSpread}
+                    selectedDayIndex={selectedDayIndex}
+                    onSelectDay={handleOverviewSelect}
+                    t={{ ...t, weather: t.weather as Record<number, string> }}
                   />
                 )}
               </div>

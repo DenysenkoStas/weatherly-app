@@ -200,6 +200,8 @@ export const uk = {
   today: 'Сьогодні',
   forecast_days: 'Дні прогнозу',
   forecast: 'Прогноз',
+  days_overview: 'Прогноз на {n} днів',
+  temperature_range: 'від {min} до {max}',
   day_summary: 'Підсумок дня',
   uv_short: 'UV',
   max_wind: 'Найсильніший вітер',

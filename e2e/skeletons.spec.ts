@@ -39,6 +39,7 @@ interface Layout {
   summary: Box
   // Taken by the scrollbars of the forecast's rows; 0 where they float over the content
   scrollbars: number
+  days: Box
   details: Box
   tiles: Box[]
   sun: Box
@@ -78,10 +79,11 @@ async function measure(page: Page): Promise<Layout> {
       forecast: box(forecast),
       summary: box(forecast.querySelector('[class*="_summary_"]')!),
       scrollbars,
+      days: box(card(3)),
       details: box(details),
       tiles: [...grid.children].map((tile) => box(tile, details)),
       sun: box(sun, details),
-      air: box(card(3)),
+      air: box(card(4)),
     }
   })
 }
@@ -106,7 +108,7 @@ for (const width of WIDTHS) {
 
     const page = await context.newPage()
     await page.goto('./?lat=49.59&lon=34.55')
-    await expect(page.locator('main > div')).toHaveCount(4)
+    await expect(page.locator('main > div')).toHaveCount(5)
     const skeleton = await measure(page)
 
     release()
@@ -126,6 +128,8 @@ for (const width of WIDTHS) {
     } else {
       expectClose(skeleton.forecast.height, real.forecast.height + reserved, 'forecast')
     }
+
+    expectClose(skeleton.days.height, real.days.height, 'days overview')
 
     skeleton.tiles.forEach((tile, i) => {
       expectClose(tile.top, real.tiles[i].top, `tile ${i + 1} top`)
