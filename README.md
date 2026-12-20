@@ -1,44 +1,63 @@
 # Weatherly
 
-A weather web app built with React and TypeScript. Search for a city or use your current location to see the weather now, an hourly and 16-day forecast, and air quality. Save favorite cities, share a link to a city, and install the app to use it offline.
+A weather web app built with React and TypeScript. Search for a city or use your current location to see the weather now, an hourly and 16-day forecast, what to wear, and air quality. Save favorite cities, compare two cities side by side, share a link to a city, and install the app to use it offline.
 
 **[Live demo](https://denysenkostas.github.io/weatherly-app/)**
+
+![Weatherly on a desktop in the dark theme](docs/screenshots/desktop-dark.png)
 
 ## Features
 
 **Weather**
 
-- Current weather: temperature, feels like, humidity, wind speed, gusts and direction, pressure, UV index, visibility
+- Current weather: temperature, feels like, humidity, wind speed, gusts and direction, pressure, UV index, visibility (poor, moderate, good)
 - Comparison with yesterday at the same hour ("3° colder than yesterday")
 - Today's high against the climate normal for the date (1991–2020), when it differs by 3°C or more
 - Rain and snow in the next 2 hours ("Rain expected around 14:15")
 - Hazards in the next two days: icy roads, strong gusts, thunderstorms, heavy rain or snow, severe cold, extreme heat, frost (the app's own estimate from the forecast, not official warnings)
 - Sunrise, sunset, and daylight progress; the moon phase (calculated locally)
 - 16-day forecast with daily highs, lows, and chance of precipitation
+- 16-day overview: each day's low–high range as a bar on one temperature scale, with the current temperature on today's bar
 - Days with an uncertain high, marked with "≈" and a range ("High from -2° to 5°"), when the runs of an ensemble forecast differ by 5°C or more
-- Summary of the selected day: sunrise and sunset, highest UV index, total precipitation, strongest wind and gusts
+- Summary of the selected day: sunrise and sunset (or polar night / polar day), highest UV index, total precipitation with a link to the precipitation map of that day, strongest wind and gusts
+- What to wear: for the morning, afternoon, and evening of the selected day by the "feels like" temperature, plus an umbrella, waterproof shoes, a hood, or sun protection when the forecast calls for them
 - Hourly forecast for each day with a chart: temperature, feels like, wind (speed and direction), or precipitation in mm
 - The best hours of a day to be outside, marked in the hourly forecast when the conditions differ noticeably during the day
-- Air quality: European AQI, PM2.5, PM10, and pollen in season (Europe), with the worst hours of the next day
+- Air quality: European AQI, PM2.5, PM10, and pollen in season (Europe), with color bars for the next 24 hours when the air or pollen gets worse
 - Day and night weather icons, background tinted by the current sky
 
 **Cities**
 
-- City search with debounced autocomplete and keyboard navigation
+- City search with debounced autocomplete and keyboard navigation; Ukrainian queries also find places that are only listed in Latin script (official transliteration)
+- Recent cities when you focus the empty search field
 - Current location via the browser's geolocation
 - Opens the last viewed city on start
 - Shareable links: the city is kept in the address (`?lat=…&lon=…`); the Share button opens the system share sheet or copies the link
 - Favorite cities with their current temperature: remove from the chip, reorder by dragging (or Alt + ←/→)
+- On phones, swipe the weather card to go between your location and favorite cities
+- Comparison of two cities side by side: the weather now, an hourly temperature chart (in each city's local time), and the 16-day ranges; the second city is kept in the link too (`&vs=…`)
 
 **App**
 
-- Installable PWA; the app and the last forecast work offline
+- Installable PWA; the app and the last forecast work offline. Home screen shortcuts (Android, desktop): My location and Search for a city
 - Refreshes stale data when you return to the tab
-- °C / °F and m/s / km/h units; 12- or 24-hour clock (auto: by the app language)
+- °C / °F, m/s / km/h, and hPa / mmHg units; 12- or 24-hour clock (auto: by the app language)
+- Keyboard shortcuts: `/` focuses the search, ← / → select the previous or next day
 - Animation setting: auto (follows the system's reduced motion), on, or off
 - Light and dark themes, EN / UA languages
 - Responsive layout from phones to wide desktops
 - Skeletons that match the loaded cards, so nothing jumps
+- About window with the features and data sources
+
+## Screenshots
+
+| Light theme | Comparison of two cities |
+|-------------|--------------------------|
+| ![Weatherly on a desktop in the light theme](docs/screenshots/desktop-light.png) | ![Poltava and Kyiv compared side by side](docs/screenshots/compare.png) |
+
+![Weatherly on a phone: the dark theme and the 16-day overview in the light theme](docs/screenshots/mobile.png)
+
+Screenshots are taken with made-up weather data.
 
 ## Tech Stack
 
@@ -93,7 +112,8 @@ No API keys required.
 
 ```
 e2e/              # End-to-end tests and the fake API answers they use
-public/           # Favicon, PWA icons, and the link preview image
+docs/screenshots/ # Screenshots for this README
+public/           # Favicon, PWA icons, shortcut icons, and the link preview image
 src/
 ├── components/   # UI components, each in its own folder with a skeleton where needed
 ├── hooks/        # Data fetching and app state (weather, favorites, units, theme…)
