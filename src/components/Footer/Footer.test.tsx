@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { en } from '../../locales'
 import { Footer } from './Footer'
 
@@ -28,13 +28,15 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: /^© OpenStreetMap/ })).toBeTruthy()
   })
 
-  it('opens the about dialog with every feature and closes it', () => {
+  it('opens the about dialog with every feature and closes it', async () => {
     render(<Footer t={en} />)
     expect(screen.queryByRole('dialog')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'About Weatherly' }))
     const dialog = screen.getByRole('dialog', { name: 'About Weatherly' })
-    expect(dialog.querySelectorAll('li')).toHaveLength(Object.keys(en.about.features).length)
+    // The feature list is loaded on demand
+    const features = await within(dialog).findAllByRole('listitem')
+    expect(features).toHaveLength(Object.keys(en.about.features).length)
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()

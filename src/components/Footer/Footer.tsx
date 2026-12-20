@@ -1,14 +1,15 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { aboutFeatures, paleAboutFeatures } from '../../utils/aboutIcons'
 import type { AboutFeature } from '../../utils/aboutIcons'
-import { MeteoIcon } from '../MeteoIcon'
 import styles from './Footer.module.scss'
 
 const OPEN_METEO_URL = 'https://open-meteo.com/'
 const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright'
 const METEOCONS_URL = 'https://github.com/basmilius/meteocons'
 const GITHUB_URL = 'https://github.com/DenysenkoStas/weatherly-app'
+
+const loadAboutFeatures = () => import('./AboutFeatures')
+const AboutFeatures = lazy(loadAboutFeatures)
 
 interface FooterTranslations {
   about: {
@@ -53,7 +54,13 @@ function ExternalLink({ href, newTab, children }: ExternalLinkProps) {
  */
 export function Footer({ t }: FooterProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [aboutOpened, setAboutOpened] = useState(false)
   const { about } = t
+
+  const open = () => {
+    setAboutOpened(true)
+    dialogRef.current?.showModal()
+  }
 
   const close = () => dialogRef.current?.close()
 
@@ -69,7 +76,10 @@ export function Footer({ t }: FooterProps) {
         <button
           type="button"
           className={styles.aboutButton}
-          onClick={() => dialogRef.current?.showModal()}
+          onClick={open}
+          // Fetched on hover or focus, so the list is usually ready by the click
+          onPointerEnter={loadAboutFeatures}
+          onFocus={loadAboutFeatures}
           aria-haspopup="dialog"
         >
           {about.title}
@@ -118,21 +128,11 @@ export function Footer({ t }: FooterProps) {
           </div>
           <p className={styles.intro}>{about.intro}</p>
 
-          <ul className={styles.features}>
-            {aboutFeatures.map(([feature, icon]) => (
-              <li key={feature} className={styles.feature}>
-                <MeteoIcon
-                  className={`${styles.featureIcon}${paleAboutFeatures.has(feature) ? ` ${styles.paleIcon}` : ''}`}
-                  icon={icon}
-                  alt=""
-                />
-                <div>
-                  <h3 className={styles.featureTitle}>{about.features[feature].title}</h3>
-                  <p className={styles.featureText}>{about.features[feature].text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {aboutOpened && (
+            <Suspense fallback={null}>
+              <AboutFeatures features={about.features} />
+            </Suspense>
+          )}
 
           {/* Only where there is a keyboard to press them */}
           <p className={styles.shortcuts}>

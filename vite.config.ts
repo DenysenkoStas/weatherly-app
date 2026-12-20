@@ -199,6 +199,17 @@ export default defineConfig({
     }),
   ],
   base: '/weatherly-app/',
+  build: {
+    rolldownOptions: {
+      output: {
+        // React changes far less often than the app: in its own file it stays in the browser
+        // cache after each deploy, and only the app code is downloaded again
+        codeSplitting: {
+          groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
