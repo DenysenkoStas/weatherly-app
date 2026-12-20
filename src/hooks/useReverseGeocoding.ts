@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import type { Language } from '../types'
 import { useLatestRequest } from './useLatestRequest'
 
@@ -35,11 +35,20 @@ export function useReverseGeocoding(language: Language): UseReverseGeocodingRetu
   const [loading, setLoading] = useState(false)
   // A slow name for the previous place must not replace the current one
   const { start } = useLatestRequest()
+  // The place the name on screen belongs to
+  const namedPlaceRef = useRef<string | null>(null)
 
   const fetchCityName = useCallback(
     async (lat: number, lon: number) => {
       const signal = start()
       setLoading(true)
+      // Another place: drop the old name at once, or it would stand over the new weather for up to
+      // a second (the rate limit). The same place in another language keeps its name meanwhile.
+      const place = `${lat},${lon}`
+      if (place !== namedPlaceRef.current) {
+        namedPlaceRef.current = place
+        setCityName(null)
+      }
 
       try {
         // Too soon after the previous request: wait; a place replaced meanwhile is never requested

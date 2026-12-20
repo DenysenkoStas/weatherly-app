@@ -83,4 +83,35 @@ describe('useReverseGeocoding', () => {
     expect(result.current.cityName).toBeNull()
     expect(result.current.loading).toBe(false)
   })
+  it('drops the name of the previous place while the next one is on its way', async () => {
+    mockNominatim()
+    const { result } = renderHook(() => useReverseGeocoding('uk'))
+
+    await act(() => result.current.fetchCityName(49.59, 34.55))
+    let next: Promise<void> = Promise.resolve()
+    act(() => {
+      next = result.current.fetchCityName(50.45, 30.52)
+    })
+    expect(result.current.cityName).toBeNull()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000)
+      await next
+    })
+    expect(result.current.cityName).toBe('Київ')
+  })
+
+  it('keeps the name of the same place while it comes in another language', async () => {
+    mockNominatim()
+    const { result, rerender } = renderHook(({ language }) => useReverseGeocoding(language), {
+      initialProps: { language: 'uk' as 'uk' | 'en' },
+    })
+
+    await act(() => result.current.fetchCityName(49.59, 34.55))
+    rerender({ language: 'en' })
+    act(() => {
+      void result.current.fetchCityName(49.59, 34.55)
+    })
+    expect(result.current.cityName).toBe('Полтава')
+  })
 })
