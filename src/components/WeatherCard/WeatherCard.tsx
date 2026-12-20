@@ -10,7 +10,7 @@ import type {
 } from '../../utils'
 import { getPrecipitationIcon, getWeatherIcon } from '../../utils/wmoIcons'
 import { MeteoIcon } from '../MeteoIcon'
-import { CheckIcon, ShareIcon } from '../ThemeIcons'
+import { CheckIcon, CompareIcon, ShareIcon } from '../ThemeIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { formatClock, formatDeviceTime } from '../../utils'
 import { WeatherAlerts } from './WeatherAlerts'
@@ -19,6 +19,7 @@ import styles from './WeatherCard.module.scss'
 
 interface WeatherCardTranslations extends WeatherAlertsTranslations {
   temp_unit: string
+  compare: { open: string }
   updated_at: string
   updated_on: string
   offline: string
@@ -57,6 +58,9 @@ interface WeatherCardProps {
   refreshing?: boolean
   onRefresh: () => void
   onShare: () => void
+  onCompare: () => void
+  /** Lets the app focus the button again after the comparison closes */
+  compareButtonId?: string
   // The link was just copied (where the browser has no share sheet)
   shareCopied?: boolean
   onToggleFavorite: () => void
@@ -77,6 +81,8 @@ export function WeatherCard({
   refreshing = false,
   onRefresh,
   onShare,
+  onCompare,
+  compareButtonId,
   shareCopied = false,
   onToggleFavorite,
   t,
@@ -128,6 +134,16 @@ export function WeatherCard({
         title={isFavorite ? t.remove_favorite : t.add_favorite}
       >
         {isFavorite ? '★' : '☆'}
+      </button>
+
+      <button
+        id={compareButtonId}
+        className={styles.compare}
+        onClick={onCompare}
+        aria-label={t.compare.open}
+        title={t.compare.open}
+      >
+        <CompareIcon className={styles.shareIcon} />
       </button>
 
       <div className={styles.top}>

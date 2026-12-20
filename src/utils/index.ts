@@ -55,3 +55,4 @@ export type {
   OutfitLevel,
   OutfitPart,
 } from './outfit'
+export { parseCompareParam, withCompareParam } from './compare'

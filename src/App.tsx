@@ -28,6 +28,7 @@ import { SwipeDots } from './components/SwipeDots'
 import { EmptyState } from './components/EmptyState'
 import { AirQualityCard } from './components/AirQualityCard'
 import { Footer } from './components/Footer'
+import { CompareView } from './components/CompareView'
 import { AirQualityCardSkeleton } from './components/AirQualityCardSkeleton'
 import { SettingsMenu } from './components/SettingsMenu'
 import { SunIcon, MoonIcon, LocationIcon } from './components/ThemeIcons'
@@ -52,8 +53,10 @@ import {
   getOutfit,
   getSky,
   getWeatherLabel,
+  parseCompareParam,
   parseLaunchAction,
   parseLocationParams,
+  withCompareParam,
   withLocationParams,
   withoutLaunchAction,
 } from './utils'
@@ -62,6 +65,8 @@ import styles from './App.module.scss'
 const MOBILE_QUERY = '(max-width: 1079px)'
 
 const MAX_RECENT_SHOWN = 5
+
+const COMPARE_BUTTON_ID = 'compare-open'
 
 function App() {
   // A PWA shortcut; read once, the address loses it right away
@@ -107,6 +112,24 @@ function App() {
   const { recentCities, addRecentCity, clearRecentCities } = useRecentCities()
 
   const [selectedCoords, setSelectedCoords] = useState<Coords | null>(initialLocation)
+
+  // Comparison mode: null — off; { coords: null } — the second city is being chosen
+  // `focus`: changed when the button the user pressed is gone (open, choose, remove), so the
+  // comparison takes the focus; 0 for a change from elsewhere (a link, the search, a chip)
+  const [compare, setCompare] = useState<{ coords: Coords | null; focus?: number } | null>(() => {
+    const coords = parseCompareParam(window.location.search)
+    return coords ? { coords } : null
+  })
+  const compareCoords = compare?.coords ?? null
+  const {
+    weather: secondWeather,
+    forecast: secondForecast,
+    hourly: secondHourly,
+    loading: secondLoading,
+    error: secondError,
+    fetch: fetchSecondWeather,
+  } = useWeather()
+  const { cityName: secondName, fetchCityName: fetchSecondName } = useReverseGeocoding(language)
 
   // The "My location" shortcut: the last city stays on screen until the position arrives,
   // like after the location button; a city picked meanwhile cancels it
@@ -179,6 +202,12 @@ function App() {
   }, [units, displayCoords, weatherLoading, fetchWeather])
 
   useEffect(() => {
+    if (!compareCoords) return
+    void fetchSecondWeather(compareCoords.lat, compareCoords.lon, { units })
+    void fetchSecondName(compareCoords.lat, compareCoords.lon)
+  }, [compareCoords, units, fetchSecondWeather, fetchSecondName])
+
+  useEffect(() => {
     if (!displayCoords) return
     void fetchWeather(displayCoords.lat, displayCoords.lon, { units: unitsRef.current })
     void fetchAirQuality(displayCoords.lat, displayCoords.lon)
@@ -187,15 +216,19 @@ function App() {
 
   // Keep the address bar shareable; replaceState, so city changes don't flood the history
   useEffect(() => {
-    const href = withLocationParams(withoutLaunchAction(window.location.href), displayCoords)
+    const href = withCompareParam(
+      withLocationParams(withoutLaunchAction(window.location.href), displayCoords),
+      compareCoords,
+    )
     if (href !== window.location.href) {
       window.history.replaceState(window.history.state, '', href)
     }
-  }, [displayCoords])
+  }, [displayCoords, compareCoords])
 
   useEffect(() => {
-    document.title = displayCoords && cityName ? `${cityName} — ${t.appName}` : t.appName
-  }, [displayCoords, cityName, t.appName])
+    const place = compareCoords && secondName ? `${cityName} / ${secondName}` : cityName
+    document.title = displayCoords && cityName ? `${place} — ${t.appName}` : t.appName
+  }, [displayCoords, cityName, compareCoords, secondName, t.appName])
 
   useEffect(() => {
     if (!displayCoords) return
@@ -213,10 +246,14 @@ function App() {
     (city: GeoResult) => {
       reset()
       addRecentCity(city)
+      if (compare) {
+        setCompare({ coords: { lat: city.latitude, lon: city.longitude } })
+        return
+      }
       setFollowLocation(false)
       setSelectedCoords({ lat: city.latitude, lon: city.longitude })
     },
-    [reset, addRecentCity],
+    [reset, addRecentCity, compare],
   )
 
   const currentFavoriteId = displayCoords
@@ -258,6 +295,21 @@ function App() {
     setSelectedCoords({ lat: city.latitude, lon: city.longitude })
   }, [])
 
+  // Back to the city's cards, with the focus on the button that opened the comparison
+  const handleCloseCompare = useCallback(() => {
+    setCompare(null)
+    requestAnimationFrame(() => document.getElementById(COMPARE_BUTTON_ID)?.focus())
+  }, [])
+
+  // In comparison mode a favorite chip fills the second city
+  const handleChipSelect = useCallback(
+    (city: FavoriteCity) => {
+      if (compare) setCompare({ coords: { lat: city.latitude, lon: city.longitude } })
+      else handleSelectFavorite(city)
+    },
+    [compare, handleSelectFavorite],
+  )
+
   // Mobile: a swipe on the current weather goes through the location and the favorites
   const swipeRef = useRef<HTMLDivElement>(null)
   const swipeStops = useMemo(
@@ -282,7 +334,7 @@ function App() {
     [swipeStops, swipeIndex, handleSelectFavorite],
   )
   useSwipe(swipeRef, {
-    enabled: isMobileLayout && !!displayCoords && swipeStops.length > 0,
+    enabled: isMobileLayout && !compare && !!displayCoords && swipeStops.length > 0,
     animate: swipeAnimates,
     canSwipe,
     onSwipe: handleSwipe,
@@ -296,7 +348,18 @@ function App() {
     if (!displayCoords || weatherLoading) return
     void fetchWeather(displayCoords.lat, displayCoords.lon, { silent: true, units })
     void fetchAirQuality(displayCoords.lat, displayCoords.lon, { silent: true })
-  }, [displayCoords, weatherLoading, units, fetchWeather, fetchAirQuality])
+    if (compareCoords) {
+      void fetchSecondWeather(compareCoords.lat, compareCoords.lon, { silent: true, units })
+    }
+  }, [
+    displayCoords,
+    weatherLoading,
+    units,
+    fetchWeather,
+    fetchAirQuality,
+    compareCoords,
+    fetchSecondWeather,
+  ])
 
   useRefreshWhenStale(updatedAt, handleRefresh)
 
@@ -359,6 +422,24 @@ function App() {
         })
       : null
 
+  // Second-city candidates: favorites, then recent cities, without the city on screen
+  const compareChoices = useMemo(() => {
+    const recent: FavoriteCity[] = recentCities.map((city) => ({
+      id: makeFavoriteId(city.latitude, city.longitude),
+      name: city.name,
+      latitude: city.latitude,
+      longitude: city.longitude,
+    }))
+    const seen = new Set([currentFavoriteId])
+    return [...favorites, ...recent]
+      .filter((city) => {
+        if (seen.has(city.id)) return false
+        seen.add(city.id)
+        return true
+      })
+      .slice(0, 8)
+  }, [favorites, recentCities, currentFavoriteId])
+
   const showEmptyState = !displayCoords && !weatherLoading && !geolocLoading && !error
 
   // Read out by screen readers whenever it changes: loading, then the weather of the new place
@@ -406,7 +487,7 @@ function App() {
                 favorites={favorites}
                 activeId={currentFavoriteId}
                 temperatures={favoriteTemperatures}
-                onSelect={handleSelectFavorite}
+                onSelect={handleChipSelect}
                 onRemove={(city) => removeFavorite(city.id)}
                 onReorder={reorderFavorites}
                 t={t}
@@ -468,150 +549,192 @@ function App() {
             </div>
           </header>
 
-          <main className={`${styles.layout}${showEmptyState ? ` ${styles.layoutEmpty}` : ''}`}>
-            <div className={styles.main}>
-              {error && (
-                <p className={styles.error} role="alert">
-                  {t.errors[error as keyof typeof t.errors]}
-                </p>
-              )}
+          {compare && displayCoords ? (
+            <main className={styles.layout}>
+              <CompareView
+                first={{
+                  name: showWeather ? cityName : null,
+                  weather: showWeather ? weather : null,
+                  forecast: showForecast ? forecast : null,
+                  hourly: showForecast ? hourly : null,
+                }}
+                second={
+                  compare.coords
+                    ? {
+                        name: secondLoading ? null : secondName,
+                        weather: secondLoading ? null : secondWeather,
+                        forecast: secondLoading ? null : secondForecast,
+                        hourly: secondLoading ? null : secondHourly,
+                        error: !!secondError,
+                      }
+                    : null
+                }
+                units={shownUnits}
+                selectedDayIndex={selectedDayIndex}
+                onSelectDay={setSelectedDayIndex}
+                onClose={handleCloseCompare}
+                focusKey={compare.focus ?? 0}
+                onRemoveSecond={() =>
+                  setCompare((prev) => ({ coords: null, focus: (prev?.focus ?? 0) + 1 }))
+                }
+                choices={compareChoices}
+                onChoose={(city) =>
+                  setCompare((prev) => ({
+                    coords: { lat: city.latitude, lon: city.longitude },
+                    focus: (prev?.focus ?? 0) + 1,
+                  }))
+                }
+                t={t}
+              />
+            </main>
+          ) : (
+            <main className={`${styles.layout}${showEmptyState ? ` ${styles.layoutEmpty}` : ''}`}>
+              <div className={styles.main}>
+                {error && (
+                  <p className={styles.error} role="alert">
+                    {t.errors[error as keyof typeof t.errors]}
+                  </p>
+                )}
 
-              <div ref={swipeRef} className={styles.swipe}>
-                {showWeatherSkeleton && <WeatherCardSkeleton />}
+                <div ref={swipeRef} className={styles.swipe}>
+                  {showWeatherSkeleton && <WeatherCardSkeleton />}
 
-                {showWeather && (
-                  <WeatherCard
-                    city={cityName}
-                    weather={weather}
-                    description={getWeatherLabel(
-                      weather.weather_code,
-                      t.weather,
-                      t.weather_unknown,
-                    )}
-                    updatedAt={updatedAt}
-                    isFavorite={currentFavoriteId ? isFavorite(currentFavoriteId) : false}
-                    offline={weatherFromCache}
-                    comparison={compareWithYesterday(
-                      weather.time,
-                      weather.temperature_2m,
-                      yesterday,
-                    )}
-                    normal={
-                      forecast &&
-                      compareWithNormal(
-                        forecast.temperature_2m_max[0],
-                        normalHigh,
-                        shownUnits.temperature,
-                      )
-                    }
-                    nowcast={getNowcast(minutely)}
-                    alerts={alerts}
-                    refreshing={weatherRefreshing}
-                    onRefresh={handleRefresh}
-                    onShare={() =>
-                      share({
-                        title: document.title,
-                        text: `${cityName}: ${Math.round(weather.temperature_2m)}${tWithUnits.temp_unit}, ${getWeatherLabel(weather.weather_code, t.weather, t.weather_unknown).toLowerCase()}`,
-                        url: window.location.href,
-                      })
-                    }
-                    shareCopied={shareCopied}
-                    onToggleFavorite={handleToggleFavorite}
-                    t={tWithUnits}
+                  {showWeather && (
+                    <WeatherCard
+                      city={cityName}
+                      weather={weather}
+                      description={getWeatherLabel(
+                        weather.weather_code,
+                        t.weather,
+                        t.weather_unknown,
+                      )}
+                      updatedAt={updatedAt}
+                      isFavorite={currentFavoriteId ? isFavorite(currentFavoriteId) : false}
+                      offline={weatherFromCache}
+                      comparison={compareWithYesterday(
+                        weather.time,
+                        weather.temperature_2m,
+                        yesterday,
+                      )}
+                      normal={
+                        forecast &&
+                        compareWithNormal(
+                          forecast.temperature_2m_max[0],
+                          normalHigh,
+                          shownUnits.temperature,
+                        )
+                      }
+                      nowcast={getNowcast(minutely)}
+                      alerts={alerts}
+                      refreshing={weatherRefreshing}
+                      onRefresh={handleRefresh}
+                      onShare={() =>
+                        share({
+                          title: document.title,
+                          text: `${cityName}: ${Math.round(weather.temperature_2m)}${tWithUnits.temp_unit}, ${getWeatherLabel(weather.weather_code, t.weather, t.weather_unknown).toLowerCase()}`,
+                          url: window.location.href,
+                        })
+                      }
+                      shareCopied={shareCopied}
+                      compareButtonId={COMPARE_BUTTON_ID}
+                      onCompare={() => setCompare({ coords: null, focus: 1 })}
+                      onToggleFavorite={handleToggleFavorite}
+                      t={tWithUnits}
+                    />
+                  )}
+                </div>
+                {displayCoords && <SwipeDots stops={swipeStops} index={swipeIndex} />}
+              </div>
+
+              <div ref={forecastRef} className={styles.aside}>
+                {showEmptyState && (
+                  <EmptyState
+                    canLocate={geolocSupported}
+                    locationDenied={geolocDenied}
+                    onLocate={handleLocate}
+                    onSelectCity={handleSelectFavorite}
+                    t={t}
                   />
                 )}
-              </div>
-              {displayCoords && <SwipeDots stops={swipeStops} index={swipeIndex} />}
-            </div>
 
-            <div ref={forecastRef} className={styles.aside}>
-              {showEmptyState && (
-                <EmptyState
-                  canLocate={geolocSupported}
-                  locationDenied={geolocDenied}
-                  onLocate={handleLocate}
-                  onSelectCity={handleSelectFavorite}
-                  t={t}
-                />
-              )}
+                {showForecastSkeleton && <ForecastCardSkeleton />}
 
-              {showForecastSkeleton && <ForecastCardSkeleton />}
-
-              {showForecast && (
-                <ForecastCard
-                  forecast={forecast}
-                  hourly={hourly}
-                  timezone={timezone}
-                  coords={displayCoords}
-                  units={shownUnits}
-                  highSpread={highSpread}
-                  selectedDayIndex={selectedDayIndex}
-                  onSelectDay={setSelectedDayIndex}
-                  outfit={outfit}
-                  onOutfitDetails={handleOutfitDetails}
-                  t={{ ...tWithUnits, weather: t.weather as Record<number, string> }}
-                />
-              )}
-            </div>
-
-            {(showWeatherSkeleton || showWeather) && (
-              <div className={styles.wide}>
-                {showWeatherSkeleton && <WeatherDetailsSkeleton t={t} />}
-                {showWeather && (
-                  <WeatherDetails
-                    weather={weather}
-                    sun={sun}
-                    pressureUnit={pressureUnit}
-                    t={tWithUnits}
-                  />
-                )}
-              </div>
-            )}
-
-            {(showForecastSkeleton || showForecast) && (
-              <div className={styles.wide}>
-                {showForecastSkeleton && <DaysOverviewSkeleton />}
                 {showForecast && (
-                  <DaysOverview
+                  <ForecastCard
                     forecast={forecast}
-                    unit={shownUnits.temperature}
-                    current={showWeather ? weather.temperature_2m : null}
+                    hourly={hourly}
+                    timezone={timezone}
+                    coords={displayCoords}
+                    units={shownUnits}
                     highSpread={highSpread}
                     selectedDayIndex={selectedDayIndex}
-                    onSelectDay={handleOverviewSelect}
-                    t={{ ...t, weather: t.weather as Record<number, string> }}
-                  />
-                )}
-              </div>
-            )}
-
-            {(showForecastSkeleton || outfit) && (
-              <div className={styles.wide}>
-                {showForecastSkeleton && <OutfitCardSkeleton />}
-                {showForecast && outfit && (
-                  <OutfitCard
-                    ref={outfitRef}
+                    onSelectDay={setSelectedDayIndex}
                     outfit={outfit}
-                    date={forecast.time[selectedDayIndex]}
-                    isToday={selectedDayIndex === 0}
-                    t={tWithUnits}
+                    onOutfitDetails={handleOutfitDetails}
+                    t={{ ...tWithUnits, weather: t.weather as Record<number, string> }}
                   />
                 )}
               </div>
-            )}
 
-            {(showWeatherSkeleton || (showWeather && airQualityLoading)) && (
-              <div className={styles.wide}>
-                <AirQualityCardSkeleton />
-              </div>
-            )}
+              {(showWeatherSkeleton || showWeather) && (
+                <div className={styles.wide}>
+                  {showWeatherSkeleton && <WeatherDetailsSkeleton t={t} />}
+                  {showWeather && (
+                    <WeatherDetails
+                      weather={weather}
+                      sun={sun}
+                      pressureUnit={pressureUnit}
+                      t={tWithUnits}
+                    />
+                  )}
+                </div>
+              )}
 
-            {showWeather && airQuality && (
-              <div className={styles.wide}>
-                <AirQualityCard airQuality={airQuality} t={t} />
-              </div>
-            )}
-          </main>
+              {(showForecastSkeleton || showForecast) && (
+                <div className={styles.wide}>
+                  {showForecastSkeleton && <DaysOverviewSkeleton />}
+                  {showForecast && (
+                    <DaysOverview
+                      forecast={forecast}
+                      unit={shownUnits.temperature}
+                      current={showWeather ? weather.temperature_2m : null}
+                      highSpread={highSpread}
+                      selectedDayIndex={selectedDayIndex}
+                      onSelectDay={handleOverviewSelect}
+                      t={{ ...t, weather: t.weather as Record<number, string> }}
+                    />
+                  )}
+                </div>
+              )}
+
+              {(showForecastSkeleton || outfit) && (
+                <div className={styles.wide}>
+                  {showForecastSkeleton && <OutfitCardSkeleton />}
+                  {showForecast && outfit && (
+                    <OutfitCard
+                      ref={outfitRef}
+                      outfit={outfit}
+                      date={forecast.time[selectedDayIndex]}
+                      isToday={selectedDayIndex === 0}
+                      t={tWithUnits}
+                    />
+                  )}
+                </div>
+              )}
+
+              {(showWeatherSkeleton || (showWeather && airQualityLoading)) && (
+                <div className={styles.wide}>
+                  <AirQualityCardSkeleton />
+                </div>
+              )}
+
+              {showWeather && airQuality && (
+                <div className={styles.wide}>
+                  <AirQualityCard airQuality={airQuality} t={t} />
+                </div>
+              )}
+            </main>
+          )}
 
           <Footer t={t} />
 

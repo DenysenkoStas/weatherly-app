@@ -81,6 +81,12 @@
   right: 48px;
 }
 
+.compare {
+  composes: refresh;
+  right: auto;
+  left: 48px;
+}
+
 .shareIcon {
   width: 18px;
   height: 18px;

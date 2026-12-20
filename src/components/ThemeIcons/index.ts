@@ -1,1 +1,9 @@
-export { SunIcon, MoonIcon, LocationIcon, SettingsIcon, ShareIcon, CheckIcon } from './ThemeIcons'
+export {
+  SunIcon,
+  MoonIcon,
+  LocationIcon,
+  SettingsIcon,
+  ShareIcon,
+  CheckIcon,
+  CompareIcon,
+} from './ThemeIcons'
