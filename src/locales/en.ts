@@ -340,6 +340,8 @@ export const en = {
     same: 'Same temperature',
     precipitation_day: 'Precipitation',
     high_low: 'High / low',
+    time_mode: 'How to line up the hours',
+    time_modes: { local: 'Local time', same: 'Same moment' },
   },
   weather,
 } as const

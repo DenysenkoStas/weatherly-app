@@ -125,6 +125,8 @@ function App() {
     weather: secondWeather,
     forecast: secondForecast,
     hourly: secondHourly,
+    timezone: secondTimezone,
+    yesterday: secondYesterday,
     loading: secondLoading,
     error: secondError,
     fetch: fetchSecondWeather,
@@ -572,6 +574,8 @@ function App() {
                   weather: showWeather ? weather : null,
                   forecast: showForecast ? forecast : null,
                   hourly: showForecast ? hourly : null,
+                  timezone,
+                  yesterday,
                 }}
                 second={
                   compare.coords
@@ -580,6 +584,8 @@ function App() {
                         weather: secondLoading ? null : secondWeather,
                         forecast: secondLoading ? null : secondForecast,
                         hourly: secondLoading ? null : secondHourly,
+                        timezone: secondLoading ? null : secondTimezone,
+                        yesterday: secondLoading ? null : secondYesterday,
                         error: !!secondError,
                       }
                     : null

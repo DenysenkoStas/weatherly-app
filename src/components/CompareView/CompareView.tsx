@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type {
   FavoriteCity,
   Translations,
@@ -6,14 +6,19 @@ import type {
   WeatherCurrent,
   WeatherDaily,
   WeatherHourly,
+  YesterdayHourly,
 } from '../../types'
 import {
+  formatClock,
   formatHourLabel,
   getChartPoints,
+  getCompareHours,
   getLinePath,
   getRangePosition,
   getWeatherLabel,
+  haveDifferentClocks,
 } from '../../utils'
+import type { CompareTimeMode } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
 import { isPageShortcut } from '../../utils/shortcuts'
 import { useClock } from '../../hooks/useTimeFormat'
@@ -26,6 +31,10 @@ export interface CompareCity {
   weather: WeatherCurrent | null
   forecast: WeatherDaily | null
   hourly: WeatherHourly | null
+  /** IANA time zone of the forecast; null while it loads */
+  timezone: string | null
+  /** Yesterday's hours: a city a day ahead (Tokyo against Kyiv) is still on the other's today */
+  yesterday?: YesterdayHourly | null
   /** The weather couldn't be loaded */
   error?: boolean
 }
@@ -56,19 +65,19 @@ interface ReadyCity {
   weather: WeatherCurrent
   forecast: WeatherDaily
   hourly: WeatherHourly
+  timezone: string
+  yesterday?: YesterdayHourly | null
 }
+
+// Yesterday's and the forecast's hours together
+const hoursOf = (city: ReadyCity) => ({
+  time: [...(city.yesterday?.time ?? []), ...city.hourly.time],
+  temperature: [...(city.yesterday?.temperature_2m ?? []), ...city.hourly.temperature_2m],
+  timeZone: city.timezone,
+})
 
 const isReady = (city: CompareCity | null): city is ReadyCity =>
-  !!city?.name && !!city.weather && !!city.forecast && !!city.hourly
-
-// The hours of one date (city time) from a forecast
-function hoursOf(hourly: WeatherHourly, date: string) {
-  const indexes = hourly.time.flatMap((time, i) => (time.startsWith(date) ? [i] : []))
-  return {
-    time: indexes.map((i) => hourly.time[i]),
-    temperature: indexes.map((i) => hourly.temperature_2m[i]),
-  }
-}
+  !!city?.name && !!city.weather && !!city.forecast && !!city.hourly && !!city.timezone
 
 const CHART_STEP = 10
 const CHART_MIN_RANGE = 8
@@ -89,6 +98,8 @@ export function CompareView({
 }: CompareViewProps) {
   const clock = useClock()
   const titleId = useId()
+  // Kept while the comparison is open, also when the day or the second city changes
+  const [timeMode, setTimeMode] = useState<CompareTimeMode>('local')
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -265,6 +276,8 @@ export function CompareView({
           second={second}
           date={first.forecast.time[selectedDayIndex]}
           isToday={selectedDayIndex === 0}
+          timeMode={timeMode}
+          onTimeModeChange={setTimeMode}
           clock={clock}
           t={t}
         />
@@ -288,6 +301,8 @@ function HourlyChart({
   second,
   date,
   isToday,
+  timeMode,
+  onTimeModeChange,
   clock,
   t,
 }: {
@@ -295,37 +310,76 @@ function HourlyChart({
   second: ReadyCity
   date: string
   isToday: boolean
+  timeMode: CompareTimeMode
+  onTimeModeChange: (mode: CompareTimeMode) => void
   clock: ReturnType<typeof useClock>
   t: Translations
 }) {
-  const a = hoursOf(first.hourly, date)
-  const b = hoursOf(second.hourly, date)
-  const count = Math.max(a.time.length, b.time.length)
+  const modeName = useId()
+  const canSwitch = haveDifferentClocks(first.timezone, second.timezone, date)
+  const mode = canSwitch ? timeMode : 'local'
+  const hours = getCompareHours(hoursOf(first), hoursOf(second), date, mode)
+  const count = Math.max(hours.a.length, hours.b.length)
   const width = (count - 1) * CHART_STEP
+  const known = (values: (number | null)[]) =>
+    values.flatMap((value, i) => (value === null ? [] : [{ value, i }]))
+  const a = known(hours.a)
+  const b = known(hours.b)
   // One scale for both lines
   const all = getChartPoints(
-    [...a.temperature, ...b.temperature],
+    [...a, ...b].map((p) => p.value),
     CHART_STEP,
     0,
     15,
     CHART_MIN_RANGE,
   )
-  const pointsA = all.slice(0, a.temperature.length)
-  const pointsB = all.slice(a.temperature.length).map((p, i) => ({ ...p, x: i * CHART_STEP }))
-  const values = [...a.temperature, ...b.temperature]
+  const pointsA = all.slice(0, a.length).map((p, k) => ({ ...p, x: a[k].i * CHART_STEP }))
+  const pointsB = all.slice(a.length).map((p, k) => ({ ...p, x: b[k].i * CHART_STEP }))
+  const values = [...a, ...b].map((p) => p.value)
   const d = new Date(date)
   const dayTitle = isToday
     ? t.today
     : `${t.days_full[d.getUTCDay()]} ${d.getUTCDate()} ${t.months[d.getUTCMonth()]}`
+  // The same moment shows each city's own hours, one row in its colour
+  const showSecondHours = mode === 'same' && hours.timeB
+
+  // A half-hour zone (India) has minutes in the second city's hours, also on a 12-hour clock
+  const hourLabel = (time: string) =>
+    time.endsWith(':00') ? formatHourLabel(time, clock) : formatClock(time, clock)
+  const label = (time: string, i: number) => (
+    <span key={time} style={{ left: `${(i / (count - 1)) * 100}%` }}>
+      {hourLabel(time)}
+    </span>
+  )
 
   return (
     <section
       className={`${styles.card} ${styles.hourly}`}
       aria-label={`${t.compare.hourly}, ${dayTitle}`}
     >
-      <h2 className={styles.title}>
-        {t.compare.hourly} · {dayTitle}
-      </h2>
+      <div className={styles.hourlyHead}>
+        <h2 className={styles.title}>
+          {t.compare.hourly} · {dayTitle}
+        </h2>
+        {canSwitch && (
+          <fieldset className={styles.modes}>
+            <legend className={styles.visuallyHidden}>{t.compare.time_mode}</legend>
+            {(['local', 'same'] as const).map((option) => (
+              <label key={option} className={styles.mode}>
+                <input
+                  className={styles.modeInput}
+                  type="radio"
+                  name={modeName}
+                  value={option}
+                  checked={mode === option}
+                  onChange={() => onTimeModeChange(option)}
+                />
+                <span className={styles.modeLabel}>{t.compare.time_modes[option]}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+      </div>
       <div className={styles.legend} aria-hidden>
         <span className={styles.a}>
           <span className={styles.line} />
@@ -344,28 +398,33 @@ function HourlyChart({
           <path d={getLinePath(pointsB)} className={styles.pathB} />
         </svg>
       </div>
-      <div className={styles.hours} aria-hidden>
-        {a.time.map((time, i) =>
-          i % LABEL_EVERY === 0 ? (
-            <span key={time} style={{ left: `${(i / (count - 1)) * 100}%` }}>
-              {formatHourLabel(time, clock)}
-            </span>
-          ) : null,
-        )}
+      <div className={`${styles.hours} ${showSecondHours ? styles.a : ''}`} aria-hidden>
+        {hours.time.map((time, i) => (i % LABEL_EVERY === 0 ? label(time, i) : null))}
       </div>
+      {showSecondHours && (
+        <div className={`${styles.hours} ${styles.b}`} aria-hidden>
+          {hours.timeB?.map((time, i) => (i % LABEL_EVERY === 0 ? label(time, i) : null))}
+        </div>
+      )}
       <table className={styles.visuallyHidden}>
         <tbody>
-          {a.time.map((time, i) => (
-            <tr key={time}>
-              <th>{formatHourLabel(time, clock)}</th>
-              <td>
-                {first.name} {degrees(a.temperature[i])}
-              </td>
-              <td>
-                {second.name} {b.temperature[i] !== undefined ? degrees(b.temperature[i]) : '—'}
-              </td>
-            </tr>
-          ))}
+          {hours.time.map((time, i) => {
+            const value = hours.b[i]
+            const timeB = hours.timeB?.[i]
+            return (
+              <tr key={time}>
+                <th>{formatHourLabel(time, clock)}</th>
+                <td>
+                  {first.name} {hours.a[i] !== null ? degrees(hours.a[i]) : '—'}
+                </td>
+                <td>
+                  {second.name}
+                  {timeB && ` ${hourLabel(timeB)}`}{' '}
+                  {value !== null && value !== undefined ? degrees(value) : '—'}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </section>

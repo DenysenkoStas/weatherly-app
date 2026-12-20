@@ -1,4 +1,5 @@
 import type { Coords } from '../types'
+import { getOffsetMinutes } from './timeZones'
 
 const MAP_URL = 'https://maps.open-meteo.com/'
 // Close enough that villages are named, so the place is easy to find (the map has no marker);
@@ -6,18 +7,6 @@ const MAP_URL = 'https://maps.open-meteo.com/'
 const MAP_ZOOM = 10
 // Other days open at midday in the city
 const MIDDAY = 12
-
-// "GMT+02:00" → 120; "GMT" → 0
-function getOffsetMinutes(timeZone: string, date: Date): number {
-  const name =
-    new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
-      .formatToParts(date)
-      .find((part) => part.type === 'timeZoneName')?.value ?? 'GMT'
-  const match = name.match(/([+-])(\d{2}):(\d{2})/)
-  if (!match) return 0
-  const minutes = Number(match[2]) * 60 + Number(match[3])
-  return match[1] === '-' ? -minutes : minutes
-}
 
 /**
  * The precipitation map of Open-Meteo around the city. Without a date it opens at the current

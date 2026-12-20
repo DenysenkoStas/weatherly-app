@@ -10,6 +10,8 @@ interface Place {
   admin1: string
   /** Current temperature, different per place so tests can tell them apart */
   temperature: number
+  /** A zone without summer time, so a fixed offset is right all year; UTC by default */
+  timeZone?: { name: string; offsetHours: number }
 }
 
 export const POLTAVA: Place = {
@@ -28,7 +30,16 @@ export const KYIV: Place = {
   temperature: 5,
 }
 
-const PLACES = [POLTAVA, KYIV]
+export const TOKYO: Place = {
+  lat: 35.6895,
+  lon: 139.69171,
+  name: { uk: 'Токіо', en: 'Tokyo' },
+  admin1: 'Токіо',
+  temperature: 9,
+  timeZone: { name: 'Asia/Tokyo', offsetHours: 9 },
+}
+
+const PLACES = [POLTAVA, KYIV, TOKYO]
 
 function findPlace(lat: number): Place | undefined {
   return PLACES.find((place) => Math.abs(place.lat - lat) < 0.05)
@@ -38,8 +49,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const format = (d: Date) =>
   `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
 
-function forecast(place: Place) {
-  const now = new Date()
+export function forecast(place: Place) {
+  // Times are the place's own, like with timezone=auto: "now" is moved by its offset
+  const offsetHours = place.timeZone?.offsetHours ?? 0
+  const now = new Date(Date.now() + offsetHours * 3_600_000)
   now.setUTCSeconds(0, 0)
   now.setUTCMinutes(Math.floor(now.getUTCMinutes() / 15) * 15)
   const t = place.temperature
@@ -52,8 +65,8 @@ function forecast(place: Place) {
   const each = <T>(list: unknown[], value: T) => list.map(() => value)
 
   return {
-    timezone: 'UTC',
-    utc_offset_seconds: 0,
+    timezone: place.timeZone?.name ?? 'UTC',
+    utc_offset_seconds: offsetHours * 3600,
     current: {
       time: format(now),
       temperature_2m: t,

@@ -55,4 +55,10 @@ export type {
   OutfitLevel,
   OutfitPart,
 } from './outfit'
-export { parseCompareParam, withCompareParam } from './compare'
+export {
+  getCompareHours,
+  haveDifferentClocks,
+  parseCompareParam,
+  withCompareParam,
+} from './compare'
+export type { CompareHours, CompareTimeMode } from './compare'

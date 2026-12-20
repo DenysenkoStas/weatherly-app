@@ -340,6 +340,8 @@ export const uk = {
     same: 'Температура однакова',
     precipitation_day: 'Опади за день',
     high_low: 'Удень / вночі',
+    time_mode: 'Як вирівняти години',
+    time_modes: { local: 'Місцевий час', same: 'Одночасно' },
   },
   weather,
 } as const

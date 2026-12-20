@@ -7,7 +7,13 @@ import type { CompareCity } from './CompareView'
 
 const days = ['2026-12-20', '2026-12-21']
 
-function city(name: string, temperature: number, highs: number[], lows: number[]): CompareCity {
+function city(
+  name: string,
+  temperature: number,
+  highs: number[],
+  lows: number[],
+  timezone = 'Europe/Kyiv',
+): CompareCity {
   const weather: WeatherCurrent = {
     time: '2026-12-20T10:00',
     temperature_2m: temperature,
@@ -39,11 +45,12 @@ function city(name: string, temperature: number, highs: number[], lows: number[]
   const time = days.flatMap((day) =>
     Array.from({ length: 24 }, (_, h) => `${day}T${String(h).padStart(2, '0')}:00`),
   )
+  // The temperature rises by a degree an hour, so the hours can be told apart
   const hourly = {
     time,
-    temperature_2m: time.map(() => temperature),
+    temperature_2m: time.map((_, i) => temperature + (i % 24)),
   } as WeatherHourly
-  return { name, weather, forecast, hourly }
+  return { name, weather, forecast, hourly, timezone }
 }
 
 const POLTAVA = city('Poltava', -5, [-3, 0], [-8, -4])
@@ -143,7 +150,42 @@ describe('CompareView', () => {
   })
 
   it('reports a second city that failed to load', () => {
-    renderView({ second: { name: null, weather: null, forecast: null, hourly: null, error: true } })
+    renderView({
+      second: {
+        name: null,
+        weather: null,
+        forecast: null,
+        hourly: null,
+        timezone: null,
+        error: true,
+      },
+    })
     expect(screen.getByRole('alert').textContent).toBe(en.errors.fetch_failed)
+  })
+
+  it('offers to line up the hours by the moment only when the clocks differ', () => {
+    renderView()
+    expect(screen.queryByRole('group', { name: en.compare.time_mode })).toBeNull()
+
+    cleanup()
+    renderView({ second: city('Tokyo', 10, [12, 13], [6, 7], 'Asia/Tokyo') })
+    const modes = screen.getByRole('group', { name: en.compare.time_mode })
+    const rows = () => screen.getAllByRole('row')
+
+    // Local time: 00:00 against 00:00
+    expect(within(modes).getByRole('radio', { name: 'Local time' })).toHaveProperty('checked', true)
+    expect(rows()[0].textContent).toBe('00:00Poltava -5°Tokyo 10°')
+
+    // Same moment: midnight in Poltava is 07:00 in Tokyo
+    fireEvent.click(within(modes).getByRole('radio', { name: 'Same moment' }))
+    expect(rows()[0].textContent).toBe('00:00Poltava -5°Tokyo 07:00 17°')
+    // 17:00 in Poltava is midnight of the next day in Tokyo
+    expect(rows()[17].textContent).toBe('17:00Poltava 12°Tokyo 00:00 10°')
+
+    // On the last day that midnight is past Tokyo's forecast
+    cleanup()
+    renderView({ second: city('Tokyo', 10, [12, 13], [6, 7], 'Asia/Tokyo'), selectedDayIndex: 1 })
+    fireEvent.click(screen.getByRole('radio', { name: 'Same moment' }))
+    expect(rows()[17].textContent).toBe('17:00Poltava 12°Tokyo 00:00 —')
   })
 })

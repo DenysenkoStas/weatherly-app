@@ -80,3 +80,28 @@ test('closes on Escape, after the settings menu', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Порівняти з іншим містом' })).toBeFocused()
 })
+
+test('lines up the hours by the moment for cities with different clocks', async ({ page }) => {
+  await page.goto('./?lat=49.59&lon=34.55&vs=50.45,30.52')
+  const chart = page.getByRole('region', { name: /^По годинах/ })
+  await expect(chart.getByRole('cell', { name: /^Київ/ }).first()).toBeAttached()
+  // Poltava and Kyiv share the clock: nothing to switch
+  await expect(chart.getByRole('group', { name: 'Як вирівняти години' })).toHaveCount(0)
+
+  // In the mocks Poltava is on UTC, Tokyo 9 hours ahead
+  await page.goto('./?lat=49.59&lon=34.55&vs=35.69,139.69')
+  const modes = chart.getByRole('group', { name: 'Як вирівняти години' })
+  await expect(modes.getByRole('radio', { name: 'Місцевий час' })).toBeChecked()
+  const firstRow = chart.getByRole('row').first()
+  await expect(firstRow).toHaveText('00:00Полтава -2°Токіо 9°')
+
+  await modes.getByRole('radio', { name: 'Одночасно' }).click()
+  await expect(firstRow).toHaveText('00:00Полтава -2°Токіо 09:00 9°')
+
+  // The mode stays for another day
+  const days = page.getByRole('region', { name: /^Прогноз на \d+ днів/ })
+  await days.getByRole('button').nth(2).click()
+  await expect(chart).not.toHaveAccessibleName(/Сьогодні/)
+  await expect(modes.getByRole('radio', { name: 'Одночасно' })).toBeChecked()
+  await expect(firstRow).toHaveText('00:00Полтава -2°Токіо 09:00 9°')
+})
