@@ -62,3 +62,4 @@ export {
   withCompareParam,
 } from './compare'
 export type { CompareHours, CompareTimeMode } from './compare'
+export { fitsLanguage, getPlaceName } from './placeNames'

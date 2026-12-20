@@ -89,7 +89,9 @@ test('lines up the hours by the moment for cities with different clocks', async 
   await expect(chart.getByRole('group', { name: 'Як вирівняти години' })).toHaveCount(0)
 
   // In the mocks Poltava is on UTC, Tokyo 9 hours ahead
-  await page.goto('./?lat=49.59&lon=34.55&vs=35.69,139.69')
+  await page.getByRole('button', { name: 'Прибрати Київ з порівняння' }).click()
+  await page.getByRole('combobox', { name: 'Пошук міста...' }).fill('Токіо')
+  await page.getByRole('option', { name: /Токіо/ }).click()
   const modes = chart.getByRole('group', { name: 'Як вирівняти години' })
   await expect(modes.getByRole('radio', { name: 'Місцевий час' })).toBeChecked()
   const firstRow = chart.getByRole('row').first()
@@ -104,4 +106,25 @@ test('lines up the hours by the moment for cities with different clocks', async 
   await expect(chart).not.toHaveAccessibleName(/Сьогодні/)
   await expect(modes.getByRole('radio', { name: 'Одночасно' })).toBeChecked()
   await expect(firstRow).toHaveText('00:00Полтава -2°Токіо 09:00 9°')
+})
+
+test('keeps the name picked in the search, not the ward the coordinates fall in', async ({
+  page,
+}) => {
+  // Like the real Nominatim, the mocks call the place in Tokyo by its ward, Shinjuku
+  await page.goto('./?lat=49.59&lon=34.55')
+  const search = page.getByRole('combobox', { name: 'Пошук міста...' })
+  await search.fill('Токіо')
+  await page.getByRole('option', { name: /Токіо/ }).click()
+  await expect(page.getByRole('heading', { name: 'Токіо', level: 2 })).toBeVisible()
+
+  // Also after a reload: the place is among the recent cities
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Токіо', level: 2 })).toBeVisible()
+
+  // And as the second city of a comparison
+  await page.goto('./?lat=49.59&lon=34.55&vs=35.69,139.69')
+  const now = page.getByRole('region', { name: 'Порівняння · Зараз' })
+  await expect(now.getByRole('heading', { name: 'Токіо' })).toBeVisible()
+  await expect(page.getByText('Шінджюку')).toHaveCount(0)
 })

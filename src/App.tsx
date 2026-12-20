@@ -51,6 +51,7 @@ import {
   getCityHour,
   getNowcast,
   getOutfit,
+  getPlaceName,
   getSky,
   getWeatherLabel,
   parseCompareParam,
@@ -106,10 +107,29 @@ function App() {
     supported: geolocSupported,
     request: requestGeolocation,
   } = useGeolocation({ auto: !initialLocation || launchAction === 'locate' })
-  const { cityName, fetchCityName } = useReverseGeocoding(language)
+  const { cityName: fetchedName, fetchCityName } = useReverseGeocoding(language)
   const { airQuality, loading: airQualityLoading, fetch: fetchAirQuality } = useAirQuality()
   const { favorites, isFavorite, toggleFavorite, removeFavorite, reorderFavorites } = useFavorites()
   const { recentCities, addRecentCity, clearRecentCities } = useRecentCities()
+
+  // Names of the places the user picked, by place id: they win over the reverse geocoding (see
+  // `placeNames`). Kept when the recent cities are cleared or a favorite is removed; a search
+  // pick wins over an older favorite's name
+  const [placeNames, setPlaceNames] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      [...favorites, ...[...recentCities].reverse()].map((city) => [
+        makeFavoriteId(city.latitude, city.longitude),
+        city.name,
+      ]),
+    ),
+  )
+  const rememberPlaceName = useCallback(
+    (city: { latitude: number; longitude: number; name: string }) => {
+      const id = makeFavoriteId(city.latitude, city.longitude)
+      setPlaceNames((prev) => (prev[id] === city.name ? prev : { ...prev, [id]: city.name }))
+    },
+    [],
+  )
 
   const [selectedCoords, setSelectedCoords] = useState<Coords | null>(initialLocation)
 
@@ -131,7 +151,14 @@ function App() {
     error: secondError,
     fetch: fetchSecondWeather,
   } = useWeather()
-  const { cityName: secondName, fetchCityName: fetchSecondName } = useReverseGeocoding(language)
+  const { cityName: secondFetchedName, fetchCityName: fetchSecondName } =
+    useReverseGeocoding(language)
+  const secondKnownName = getPlaceName(
+    placeNames,
+    compareCoords ? makeFavoriteId(compareCoords.lat, compareCoords.lon) : null,
+    language,
+  )
+  const secondName = secondKnownName ?? secondFetchedName
 
   // The "My location" shortcut: the last city stays on screen until the position arrives,
   // like after the location button; a city picked meanwhile cancels it
@@ -150,6 +177,12 @@ function App() {
   }
 
   const displayCoords = useMemo(() => selectedCoords ?? geoCoords, [selectedCoords, geoCoords])
+  const knownName = getPlaceName(
+    placeNames,
+    displayCoords ? makeFavoriteId(displayCoords.lat, displayCoords.lon) : null,
+    language,
+  )
+  const cityName = knownName ?? fetchedName
 
   const locationKey = displayCoords ? `${displayCoords.lat}:${displayCoords.lon}` : ''
   const [daySelection, setDaySelection] = useState({ locationKey: '', index: 0 })
@@ -206,8 +239,12 @@ function App() {
   useEffect(() => {
     if (!compareCoords) return
     void fetchSecondWeather(compareCoords.lat, compareCoords.lon, { units })
+  }, [compareCoords, units, fetchSecondWeather])
+
+  useEffect(() => {
+    if (!compareCoords || secondKnownName) return
     void fetchSecondName(compareCoords.lat, compareCoords.lon)
-  }, [compareCoords, units, fetchSecondWeather, fetchSecondName])
+  }, [compareCoords, secondKnownName, fetchSecondName])
 
   useEffect(() => {
     if (!displayCoords) return
@@ -233,9 +270,9 @@ function App() {
   }, [displayCoords, cityName, compareCoords, secondName, t.appName])
 
   useEffect(() => {
-    if (!displayCoords) return
+    if (!displayCoords || knownName) return
     void fetchCityName(displayCoords.lat, displayCoords.lon)
-  }, [displayCoords, fetchCityName])
+  }, [displayCoords, knownName, fetchCityName])
 
   const handleSearch = useCallback(
     (query: string) => {
@@ -248,6 +285,7 @@ function App() {
     (city: GeoResult) => {
       reset()
       addRecentCity(city)
+      rememberPlaceName(city)
       if (compare) {
         setCompare({ coords: { lat: city.latitude, lon: city.longitude } })
         return
@@ -255,7 +293,7 @@ function App() {
       setFollowLocation(false)
       setSelectedCoords({ lat: city.latitude, lon: city.longitude })
     },
-    [reset, addRecentCity, compare],
+    [reset, addRecentCity, rememberPlaceName, compare],
   )
 
   const currentFavoriteId = displayCoords
@@ -292,10 +330,14 @@ function App() {
 
   const isViewingLocation = !selectedCoords && !!geoCoords
 
-  const handleSelectFavorite = useCallback((city: FavoriteCity) => {
-    setFollowLocation(false)
-    setSelectedCoords({ lat: city.latitude, lon: city.longitude })
-  }, [])
+  const handleSelectFavorite = useCallback(
+    (city: FavoriteCity) => {
+      rememberPlaceName(city)
+      setFollowLocation(false)
+      setSelectedCoords({ lat: city.latitude, lon: city.longitude })
+    },
+    [rememberPlaceName],
+  )
 
   // Back to the city's cards, with the focus on the button that opened the comparison
   // The focus goes back to the ⇄ button once it is rendered again: the city's card may still be
@@ -321,10 +363,12 @@ function App() {
   // In comparison mode a favorite chip fills the second city
   const handleChipSelect = useCallback(
     (city: FavoriteCity) => {
-      if (compare) setCompare({ coords: { lat: city.latitude, lon: city.longitude } })
-      else handleSelectFavorite(city)
+      if (compare) {
+        rememberPlaceName(city)
+        setCompare({ coords: { lat: city.latitude, lon: city.longitude } })
+      } else handleSelectFavorite(city)
     },
-    [compare, handleSelectFavorite],
+    [compare, handleSelectFavorite, rememberPlaceName],
   )
 
   // Mobile: a swipe on the current weather goes through the location and the favorites
@@ -599,12 +643,13 @@ function App() {
                   setCompare((prev) => ({ coords: null, focus: (prev?.focus ?? 0) + 1 }))
                 }
                 choices={compareChoices}
-                onChoose={(city) =>
+                onChoose={(city) => {
+                  rememberPlaceName(city)
                   setCompare((prev) => ({
                     coords: { lat: city.latitude, lon: city.longitude },
                     focus: (prev?.focus ?? 0) + 1,
                   }))
-                }
+                }}
                 t={t}
               />
             </main>

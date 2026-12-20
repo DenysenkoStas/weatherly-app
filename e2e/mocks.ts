@@ -10,6 +10,8 @@ interface Place {
   admin1: string
   /** Current temperature, different per place so tests can tell them apart */
   temperature: number
+  /** What the reverse geocoding calls the place, if not its name: a ward, like the real Nominatim */
+  reverseName?: { uk: string; en: string }
   /** A zone without summer time, so a fixed offset is right all year; UTC by default */
   timeZone?: { name: string; offsetHours: number }
 }
@@ -36,6 +38,7 @@ export const TOKYO: Place = {
   name: { uk: 'Токіо', en: 'Tokyo' },
   admin1: 'Токіо',
   temperature: 9,
+  reverseName: { uk: 'Шінджюку', en: 'Shinjuku' },
   timeZone: { name: 'Asia/Tokyo', offsetHours: 9 },
 }
 
@@ -162,7 +165,9 @@ function answer(url: URL): unknown {
     case 'nominatim.openstreetmap.org': {
       const place = findPlace(Number(params.get('lat')))
       const language = params.get('accept-language') === 'en' ? 'en' : 'uk'
-      return place ? { address: { city: place.name[language] } } : { error: 'Unable to geocode' }
+      return place
+        ? { address: { city: (place.reverseName ?? place.name)[language] } }
+        : { error: 'Unable to geocode' }
     }
     case 'air-quality-api.open-meteo.com':
       return airQuality()
