@@ -10,7 +10,7 @@ import type { IconSources } from '../types'
 import type { OutfitExtraKind, OutfitLevel } from './outfit'
 import { thermometerIcon, uvIndexIcon, windIcon } from './detailIcons'
 
-const gloveIcon: IconSources = { animated: gloveAnimated, still: gloveStill }
+export const gloveIcon: IconSources = { animated: gloveAnimated, still: gloveStill }
 const umbrellaIcon: IconSources = { animated: umbrellaAnimated, still: umbrellaStill }
 const snowflakeIcon: IconSources = { animated: snowflakeAnimated, still: snowflakeStill }
 const thermometerSunIcon: IconSources = {

@@ -166,6 +166,11 @@
   filter: var(--icon-filter) brightness(0.5);
 }
 
+// The glove fills a third of its icon, as in the outfit card
+.smallIcon {
+  transform: scale(1.6);
+}
+
 .featureTitle {
   margin-bottom: 2px;
   font-size: 15px;

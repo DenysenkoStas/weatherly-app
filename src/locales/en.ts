@@ -282,7 +282,7 @@ export const en = {
       },
       forecast: {
         title: '16-day forecast',
-        text: 'A summary of each day: sunrise and sunset, UV, precipitation with a link to the map, wind. The "≈" sign marks days whose forecast is still uncertain.',
+        text: 'A summary of each day: sunrise and sunset, UV, precipitation with a link to the map, wind. The "≈" sign marks days whose forecast is still uncertain. The overview of all days shows each low and high as a bar on one scale.',
       },
       hourly: {
         title: 'Hour by hour',
@@ -292,21 +292,29 @@ export const en = {
         title: 'Details',
         text: 'Feels like, humidity, wind with gusts, pressure, UV index, visibility, daylight and the moon phase.',
       },
+      outfit: {
+        title: 'What to wear',
+        text: 'Advice for the morning, afternoon and evening of the selected day by how the weather feels. Reminds you of an umbrella, waterproof shoes, a hood or sun protection.',
+      },
       air: {
         title: 'Air and pollen',
         text: 'The European air quality index, PM2.5 and PM10, and pollen in season. If it gets worse within a day, you will see when.',
       },
       favorites: {
         title: 'Favorite cities',
-        text: 'Add a city with the star: it appears at the top with the current temperature. Drag to change the order.',
+        text: 'Add a city with the star: it appears at the top with the current temperature. Drag to change the order. On a phone, swipe the weather card to go between cities.',
+      },
+      compare: {
+        title: 'Compare cities',
+        text: "The ⇄ button puts two cities side by side: the weather now, an hourly chart in each city's local time and the 16-day forecast. You can share the comparison with a link.",
       },
       settings: {
         title: 'Settings',
-        text: 'Temperature and wind units, time format, icon animation, light or dark theme, Ukrainian or English. You can share a link to a city.',
+        text: 'Temperature, wind and pressure units (hPa or mmHg), time format, icon animation, light or dark theme, Ukrainian or English. You can share a link to a city.',
       },
       offline: {
         title: 'Offline and install',
-        text: 'Recently opened cities stay available without internet. Weatherly can be installed as an app on your phone or computer.',
+        text: 'Recently opened cities stay available without internet. Weatherly can be installed as an app on your phone or computer; a long press on its icon opens shortcuts to your location and the search.',
       },
     },
     data: 'Data',

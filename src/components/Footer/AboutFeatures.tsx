@@ -1,4 +1,4 @@
-import { aboutFeatures, paleAboutFeatures } from '../../utils/aboutIcons'
+import { aboutFeatures, paleAboutFeatures, smallAboutFeatures } from '../../utils/aboutIcons'
 import type { AboutFeature } from '../../utils/aboutIcons'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './Footer.module.scss'
@@ -17,7 +17,13 @@ export default function AboutFeatures({ features }: AboutFeaturesProps) {
       {aboutFeatures.map(([feature, icon]) => (
         <li key={feature} className={styles.feature}>
           <MeteoIcon
-            className={`${styles.featureIcon}${paleAboutFeatures.has(feature) ? ` ${styles.paleIcon}` : ''}`}
+            className={[
+              styles.featureIcon,
+              paleAboutFeatures.has(feature) && styles.paleIcon,
+              smallAboutFeatures.has(feature) && styles.smallIcon,
+            ]
+              .filter(Boolean)
+              .join(' ')}
             icon={icon}
             alt=""
           />
