@@ -1,0 +1,1 @@
+export { OutfitCardSkeleton } from './OutfitCardSkeleton'

@@ -16,7 +16,7 @@ import {
   getPrecipitationMapUrl,
   isPageShortcut,
 } from '../../utils'
-import type { HighSpread, HourlyEntry, OutdoorReason } from '../../utils'
+import type { HighSpread, HourlyEntry, Outfit, OutdoorReason } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
 import { DaySummary } from './DaySummary'
 import type { DaySummaryTranslations } from './DaySummary'
@@ -88,6 +88,9 @@ interface ForecastCardProps {
   highSpread: HighSpread | null
   selectedDayIndex: number
   onSelectDay: (index: number) => void
+  /** What to wear on the selected day */
+  outfit: Outfit | null
+  onOutfitDetails: () => void
   t: ForecastCardTranslations
 }
 
@@ -100,6 +103,8 @@ export function ForecastCard({
   highSpread,
   selectedDayIndex,
   onSelectDay,
+  outfit,
+  onOutfitDetails,
   t,
 }: ForecastCardProps) {
   const hourlyScrollRef = useRef<HTMLDivElement>(null)
@@ -382,6 +387,8 @@ export function ForecastCard({
               selectedDayIndex === 0 ? undefined : selectedDate,
               timezone,
             )}
+            outfit={outfit}
+            onOutfitDetails={onOutfitDetails}
             t={t}
           />
 

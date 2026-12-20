@@ -27,6 +27,10 @@ export function ForecastCardSkeleton() {
           {Array.from({ length: SUMMARY_ITEMS }, (_, i) => (
             <div key={i} className={styles.summaryItem} />
           ))}
+          {/* What to wear, on a line of its own */}
+          <div className={styles.summaryRow}>
+            <div className={`${styles.summaryItem} ${styles.summaryOutfit}`} />
+          </div>
         </div>
         <div className={styles.chart} />
         <div className={styles.hours}>

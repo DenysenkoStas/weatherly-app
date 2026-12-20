@@ -44,3 +44,12 @@ export { isPageShortcut } from './shortcuts'
 export { formatClock, formatHourLabel, formatDeviceTime } from './time'
 export type { Clock } from './time'
 export { getPrecipitationMapUrl } from './precipitationMap'
+export { getOutfit, getOutfitLevel } from './outfit'
+export type {
+  DayPart,
+  Outfit,
+  OutfitExtra,
+  OutfitExtraKind,
+  OutfitLevel,
+  OutfitPart,
+} from './outfit'

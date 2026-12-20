@@ -125,6 +125,7 @@
 
   @media (min-width: $desktop) {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-start;
     column-gap: 16px;
   }
@@ -136,6 +137,19 @@
   margin-block: 5px;
   width: 112px;
   height: 14px;
+}
+
+.summaryRow {
+  grid-column: 1 / -1;
+
+  @media (min-width: $desktop) {
+    flex-basis: 100%;
+  }
+}
+
+.summaryOutfit {
+  width: 240px;
+  max-width: 100%;
 }
 
 .chart {

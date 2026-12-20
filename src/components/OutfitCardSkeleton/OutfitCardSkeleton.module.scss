@@ -1,0 +1,79 @@
+@use '../../styles/breakpoints' as *;
+@use '../../styles/skeleton' as *;
+
+// Same box, title line and parts of two 20px lines as OutfitCard
+.card {
+  margin-top: 16px;
+  padding: 20px 24px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+
+  @media (max-width: 400px) {
+    padding-inline: 16px;
+  }
+}
+
+.title {
+  @include bone;
+
+  margin: 3px 0 15px;
+  width: 160px;
+  height: 12px;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  @media (min-width: $desktop) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-rows: 20px 20px;
+  column-gap: 12px;
+  align-items: center;
+
+  @media (max-width: 400px) {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+}
+
+.icon {
+  @include bone;
+
+  grid-row: 1 / 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+
+  @media (max-width: 400px) {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.head,
+.advice {
+  @include bone;
+
+  height: 12px;
+}
+
+.head {
+  width: 70%;
+}
+
+.advice {
+  width: 85%;
+}

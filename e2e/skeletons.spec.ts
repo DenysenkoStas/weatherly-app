@@ -16,6 +16,14 @@ const TOLERANCE = 1
 // line, which the skeleton can't know; the sun block and the card's height aren't compared there
 const SUN_MAY_WRAP = [320]
 
+// Known: below $desktop the outfit line of the day summary ("Тепла куртка, шапка й рукавички ·
+// детальніше ↓") often takes two lines, the skeleton keeps one; there it isn't compared
+const OUTFIT_MAY_WRAP = [320, 375, 700]
+
+// Known: at 320px the advice for a part of the day ("Тепла куртка, шапка й рукавички") wraps
+// with wider fonts, such as DejaVu Sans on the CI runner
+const ADVICE_MAY_WRAP = [320]
+
 // Known: at 320px the day summary's wind ("3 м/с, пориви 8") wraps with wider fonts, such as
 // DejaVu Sans on the CI runner; there the forecast is compared without the summary
 const SUMMARY_MAY_WRAP = [320]
@@ -37,8 +45,11 @@ interface Layout {
   forecast: Box
   // The day summary under the hourly heading
   summary: Box
+  // Its last line: what to wear
+  outfitLine: Box
   // Taken by the scrollbars of the forecast's rows; 0 where they float over the content
   scrollbars: number
+  outfit: Box
   days: Box
   details: Box
   tiles: Box[]
@@ -78,12 +89,14 @@ async function measure(page: Page): Promise<Layout> {
     return {
       forecast: box(forecast),
       summary: box(forecast.querySelector('[class*="_summary_"]')!),
+      outfitLine: box(forecast.querySelector('[class*="_summary_"] > :last-child')!),
       scrollbars,
+      outfit: box(card(4)),
       days: box(card(3)),
       details: box(details),
       tiles: [...grid.children].map((tile) => box(tile, details)),
       sun: box(sun, details),
-      air: box(card(4)),
+      air: box(card(5)),
     }
   })
 }
@@ -107,8 +120,13 @@ for (const width of WIDTHS) {
     })
 
     const page = await context.newPage()
+    // Before noon all three parts of the day are ahead, as the outfit skeleton has them;
+    // the mocks are in UTC
+    const morning = new Date()
+    morning.setUTCHours(10, 0, 0, 0)
+    await page.clock.setFixedTime(morning)
     await page.goto('./?lat=49.59&lon=34.55')
-    await expect(page.locator('main > div')).toHaveCount(5)
+    await expect(page.locator('main > div')).toHaveCount(6)
     const skeleton = await measure(page)
 
     release()
@@ -119,6 +137,12 @@ for (const width of WIDTHS) {
 
     // The skeleton always keeps room for two thin scrollbars where a mouse is used
     const reserved = touch ? 0 : 20 - real.scrollbars
+    if (OUTFIT_MAY_WRAP.includes(width)) {
+      skeleton.forecast.height -= skeleton.outfitLine.height
+      skeleton.summary.height -= skeleton.outfitLine.height
+      real.forecast.height -= real.outfitLine.height
+      real.summary.height -= real.outfitLine.height
+    }
     if (SUMMARY_MAY_WRAP.includes(width)) {
       expectClose(
         skeleton.forecast.height - skeleton.summary.height,
@@ -129,6 +153,9 @@ for (const width of WIDTHS) {
       expectClose(skeleton.forecast.height, real.forecast.height + reserved, 'forecast')
     }
 
+    if (!ADVICE_MAY_WRAP.includes(width)) {
+      expectClose(skeleton.outfit.height, real.outfit.height, 'what to wear')
+    }
     expectClose(skeleton.days.height, real.days.height, 'days overview')
 
     skeleton.tiles.forEach((tile, i) => {

@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import type { IconSources, WeatherDaily } from '../../types'
 import { formatClock, getPolarState, getUvLevel } from '../../utils'
-import type { HighRange, PolarState, UvLevel } from '../../utils'
+import type { HighRange, Outfit, PolarState, UvLevel } from '../../utils'
+import { getOutfitIcon, hasSmallOutfitIcon } from '../../utils/outfitIcons'
+import { formatOutfitSummary } from '../OutfitCard'
+import type { OutfitTextTranslations } from '../OutfitCard'
 import {
   raindropIcon,
   sunriseIcon,
@@ -13,7 +16,7 @@ import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
 import styles from './DaySummary.module.scss'
 
-export interface DaySummaryTranslations extends Record<PolarState, string> {
+export interface DaySummaryTranslations extends Record<PolarState, string>, OutfitTextTranslations {
   day_summary: string
   sunrise: string
   sunset: string
@@ -30,6 +33,9 @@ export interface DaySummaryTranslations extends Record<PolarState, string> {
   precipitation_map_label: string
   daylight_hours: string
   precipitation_day: string
+  outfit: string
+  outfit_more: string
+  outfit_more_label: string
 }
 
 interface DaySummaryProps {
@@ -39,6 +45,10 @@ interface DaySummaryProps {
   uncertainHigh: HighRange | null
   /** Open-Meteo's precipitation map around the city for this day */
   mapUrl: string
+  /** What to wear: null for today after the evening */
+  outfit: Outfit | null
+  /** Takes the reader to the card with the details of the outfit */
+  onOutfitDetails: () => void
   t: DaySummaryTranslations
 }
 
@@ -66,9 +76,18 @@ function Item({ icon, className, iconClassName, title, children }: ItemProps) {
 
 /**
  * The whole selected day in one row: daylight, the strongest UV and wind, all precipitation;
- * for an uncertain day also the range of its high. Next to the precipitation, a link to the map
+ * for an uncertain day also the range of its high. Next to the precipitation, a link to the map.
+ * Last, what to wear, with a way to the card that tells it by the part of the day
  */
-export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: DaySummaryProps) {
+export function DaySummary({
+  forecast,
+  dayIndex,
+  uncertainHigh,
+  mapUrl,
+  outfit,
+  onOutfitDetails,
+  t,
+}: DaySummaryProps) {
   const clock = useClock()
   const polar = getPolarState(forecast.daylight_duration[dayIndex])
   const uv = forecast.uv_index_max[dayIndex]
@@ -134,6 +153,30 @@ export function DaySummary({ forecast, dayIndex, uncertainHigh, mapUrl, t }: Day
             .replace('{low}', `${uncertainHigh.low}°`)
             .replace('{high}', `${uncertainHigh.high}°`)}
           <span className={styles.note}>, {t.uncertain_forecast}</span>
+        </Item>
+      )}
+      {outfit && (
+        <Item
+          icon={getOutfitIcon(outfit.level)}
+          className={styles.outfit}
+          iconClassName={hasSmallOutfitIcon(outfit.level) ? styles.smallIcon : undefined}
+          title={t.outfit}
+        >
+          <span className={styles.visuallyHidden}>{t.outfit}: </span>
+          {formatOutfitSummary(outfit, t)}
+          <span className={styles.note} aria-hidden="true">
+            {' · '}
+          </span>
+          <button
+            type="button"
+            className={styles.moreButton}
+            onClick={onOutfitDetails}
+            aria-label={t.outfit_more_label}
+            title={t.outfit_more_label}
+          >
+            {t.outfit_more}
+            <span aria-hidden="true"> ↓</span>
+          </button>
         </Item>
       )}
     </ul>

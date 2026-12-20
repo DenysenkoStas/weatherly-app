@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { WeatherDaily, WeatherHourly } from '../../types'
-import type { HighSpread } from '../../utils'
+import type { HighSpread, Outfit } from '../../utils'
 import { en } from '../../locales'
 import { ForecastCard } from './ForecastCard'
 
@@ -43,9 +43,11 @@ const hourly: WeatherHourly = {
 interface ForecastProps {
   hours?: WeatherHourly
   highSpread?: HighSpread
+  outfit?: Outfit
+  onOutfitDetails?: () => void
 }
 
-function Forecast({ hours = hourly, highSpread }: ForecastProps) {
+function Forecast({ hours = hourly, highSpread, outfit, onOutfitDetails }: ForecastProps) {
   const [selectedDayIndex, setSelectedDayIndex] = useState(0)
   return (
     <ForecastCard
@@ -57,6 +59,8 @@ function Forecast({ hours = hourly, highSpread }: ForecastProps) {
       highSpread={highSpread ?? null}
       selectedDayIndex={selectedDayIndex}
       onSelectDay={setSelectedDayIndex}
+      outfit={outfit ?? null}
+      onOutfitDetails={onOutfitDetails ?? (() => {})}
       t={{ ...en, temp_unit: '°C', wind_unit: 'm/s' }}
     />
   )
@@ -272,5 +276,38 @@ describe('ForecastCard day tabs', () => {
     expect(link.getAttribute('href')).toBe(
       'https://maps.open-meteo.com/?variable=precipitation&time=2026-11-25T1200#10/49.59/34.55',
     )
+  })
+})
+
+describe('ForecastCard outfit line', () => {
+  const originalScrollTo = Element.prototype.scrollTo
+  beforeAll(() => {
+    Element.prototype.scrollTo = vi.fn()
+  })
+  afterAll(() => {
+    Element.prototype.scrollTo = originalScrollTo
+  })
+
+  const outfit: Outfit = {
+    level: 'freezing',
+    hasEvening: true,
+    parts: [],
+    extras: [{ kind: 'umbrella', start: '2026-11-27T10:00', end: '2026-11-27T15:00', peak: null }],
+  }
+
+  it('says what to wear in the day summary and leads to the details', () => {
+    const onOutfitDetails = vi.fn()
+    render(<Forecast outfit={outfit} onOutfitDetails={onOutfitDetails} />)
+
+    const summary = screen.getByRole('list', { name: en.day_summary })
+    expect(within(summary).getByText(/Warm jacket, hat and gloves, umbrella/)).toBeTruthy()
+
+    fireEvent.click(within(summary).getByRole('button', { name: en.outfit_more_label }))
+    expect(onOutfitDetails).toHaveBeenCalledOnce()
+  })
+
+  it('has no outfit line without an outfit', () => {
+    render(<Forecast />)
+    expect(screen.queryByRole('button', { name: en.outfit_more_label })).toBeNull()
   })
 })

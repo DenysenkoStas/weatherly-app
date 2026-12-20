@@ -21,6 +21,8 @@ import { ForecastCard } from './components/ForecastCard'
 import { ForecastCardSkeleton } from './components/ForecastCardSkeleton'
 import { DaysOverview } from './components/DaysOverview'
 import { DaysOverviewSkeleton } from './components/DaysOverviewSkeleton'
+import { OutfitCard } from './components/OutfitCard'
+import { OutfitCardSkeleton } from './components/OutfitCardSkeleton'
 import { FavoritesList } from './components/FavoritesList'
 import { EmptyState } from './components/EmptyState'
 import { AirQualityCard } from './components/AirQualityCard'
@@ -41,6 +43,7 @@ import {
   getAlerts,
   getCityHour,
   getNowcast,
+  getOutfit,
   getSky,
   getWeatherLabel,
   parseLocationParams,
@@ -114,21 +117,31 @@ function App() {
   }, [])
 
   const forecastRef = useRef<HTMLDivElement>(null)
+  const outfitRef = useRef<HTMLElement>(null)
+
+  // Smooth only with the animation on: by the setting, and by the system's for "auto"
+  const getScrollBehavior = useCallback((): ScrollBehavior => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    return motion === 'on' || (motion === 'auto' && !reduce) ? 'smooth' : 'auto'
+  }, [motion])
 
   // A day picked in the overview: show its hours in the forecast card, focus on its tab
   const handleOverviewSelect = useCallback(
     (index: number) => {
       setSelectedDayIndex(index)
       document.getElementById(`forecast-day-${index}`)?.focus({ preventScroll: true })
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const smooth = motion === 'on' || (motion === 'auto' && !reduce)
-      forecastRef.current?.scrollIntoView({
-        block: 'nearest',
-        behavior: smooth ? 'smooth' : 'auto',
-      })
+      forecastRef.current?.scrollIntoView({ block: 'nearest', behavior: getScrollBehavior() })
     },
-    [motion, setSelectedDayIndex],
+    [getScrollBehavior, setSelectedDayIndex],
   )
+
+  // "More" in the day summary: on to the card of what to wear, which takes the focus
+  const handleOutfitDetails = useCallback(() => {
+    const card = outfitRef.current
+    if (!card) return
+    card.focus({ preventScroll: true })
+    card.scrollIntoView({ block: 'nearest', behavior: getScrollBehavior() })
+  }, [getScrollBehavior])
 
   // Units the weather was last requested in: a city change reads them without refetching on unit changes
   const unitsRef = useRef(units)
@@ -280,6 +293,16 @@ function App() {
           latitude: displayCoords.lat,
         })
       : []
+
+  // For the selected day, from the current hour for today; none after the evening
+  const outfit =
+    showForecast && hourly && timezone
+      ? getOutfit(hourly, {
+          date: forecast.time[selectedDayIndex],
+          now: getCityHour(new Date(), timezone),
+          units: shownUnits,
+        })
+      : null
 
   const showEmptyState = !displayCoords && !weatherLoading && !geolocLoading && !error
 
@@ -457,6 +480,8 @@ function App() {
                   highSpread={highSpread}
                   selectedDayIndex={selectedDayIndex}
                   onSelectDay={setSelectedDayIndex}
+                  outfit={outfit}
+                  onOutfitDetails={handleOutfitDetails}
                   t={{ ...tWithUnits, weather: t.weather as Record<number, string> }}
                 />
               )}
@@ -488,6 +513,21 @@ function App() {
                     selectedDayIndex={selectedDayIndex}
                     onSelectDay={handleOverviewSelect}
                     t={{ ...t, weather: t.weather as Record<number, string> }}
+                  />
+                )}
+              </div>
+            )}
+
+            {(showForecastSkeleton || outfit) && (
+              <div className={styles.wide}>
+                {showForecastSkeleton && <OutfitCardSkeleton />}
+                {showForecast && outfit && (
+                  <OutfitCard
+                    ref={outfitRef}
+                    outfit={outfit}
+                    date={forecast.time[selectedDayIndex]}
+                    isToday={selectedDayIndex === 0}
+                    t={tWithUnits}
                   />
                 )}
               </div>
