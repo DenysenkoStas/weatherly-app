@@ -147,6 +147,19 @@
   min-width: 0;
 }
 
+// The current weather card (or its skeleton), moved by the finger on a swipe between favorites
+.swipe {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  touch-action: pan-y;
+
+  @media (min-width: $desktop) {
+    flex: 1;
+    touch-action: auto;
+  }
+}
+
 // Desktop: a card across both columns
 .wide {
   grid-column: 1 / -1;

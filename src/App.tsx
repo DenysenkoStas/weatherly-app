@@ -24,6 +24,7 @@ import { DaysOverviewSkeleton } from './components/DaysOverviewSkeleton'
 import { OutfitCard } from './components/OutfitCard'
 import { OutfitCardSkeleton } from './components/OutfitCardSkeleton'
 import { FavoritesList } from './components/FavoritesList'
+import { SwipeDots } from './components/SwipeDots'
 import { EmptyState } from './components/EmptyState'
 import { AirQualityCard } from './components/AirQualityCard'
 import { Footer } from './components/Footer'
@@ -36,6 +37,11 @@ import { useRecentCities } from './hooks/useRecentCities'
 import { useHighSpread } from './hooks/useHighSpread'
 import { useNormalHigh } from './hooks/useNormalHigh'
 import { useShare } from './hooks/useShare'
+import { useSwipe } from './hooks/useSwipe'
+import type { SwipeStep } from './hooks/useSwipe'
+import { useMediaQuery } from './hooks/useMediaQuery'
+import { useShouldAnimateFor } from './hooks/useMotion'
+import { getSwipeIndex, getSwipeStops, getSwipeTarget } from './utils/swipeStops'
 import type { Coords, FavoriteCity, GeoResult } from './types'
 import {
   compareWithNormal,
@@ -50,6 +56,8 @@ import {
   withLocationParams,
 } from './utils'
 import styles from './App.module.scss'
+
+const MOBILE_QUERY = '(max-width: 1079px)'
 
 const MAX_RECENT_SHOWN = 5
 
@@ -233,6 +241,36 @@ function App() {
     setSelectedCoords({ lat: city.latitude, lon: city.longitude })
   }, [])
 
+  // Mobile: a swipe on the current weather goes through the location and the favorites
+  const swipeRef = useRef<HTMLDivElement>(null)
+  const swipeStops = useMemo(
+    () => getSwipeStops(geoCoords && makeFavoriteId(geoCoords.lat, geoCoords.lon), favorites),
+    [geoCoords, favorites],
+  )
+  const swipeIndex = getSwipeIndex(swipeStops, isViewingLocation, currentFavoriteId)
+  const isMobileLayout = useMediaQuery(MOBILE_QUERY)
+  const swipeAnimates = useShouldAnimateFor(motion)
+  const canSwipe = useCallback(
+    (step: SwipeStep) => getSwipeTarget(swipeStops, swipeIndex, step) !== null,
+    [swipeStops, swipeIndex],
+  )
+  const handleSwipe = useCallback(
+    (step: SwipeStep) => {
+      const target = getSwipeTarget(swipeStops, swipeIndex, step)
+      if (target === null) return
+      const stop = swipeStops[target]
+      if (stop.kind === 'location') setSelectedCoords(null)
+      else handleSelectFavorite(stop.city)
+    },
+    [swipeStops, swipeIndex, handleSelectFavorite],
+  )
+  useSwipe(swipeRef, {
+    enabled: isMobileLayout && !!displayCoords && swipeStops.length > 0,
+    animate: swipeAnimates,
+    canSwipe,
+    onSwipe: handleSwipe,
+  })
+
   const error = weatherError || (geoError === 'fetch_failed' ? geoError : null)
   const searchErrorMessage = geoError ? t.errors[geoError as keyof typeof t.errors] : undefined
 
@@ -414,47 +452,58 @@ function App() {
 
           <main className={`${styles.layout}${showEmptyState ? ` ${styles.layoutEmpty}` : ''}`}>
             <div className={styles.main}>
-              {showWeatherSkeleton && <WeatherCardSkeleton />}
-
               {error && (
                 <p className={styles.error} role="alert">
                   {t.errors[error as keyof typeof t.errors]}
                 </p>
               )}
 
-              {showWeather && (
-                <WeatherCard
-                  city={cityName}
-                  weather={weather}
-                  description={getWeatherLabel(weather.weather_code, t.weather, t.weather_unknown)}
-                  updatedAt={updatedAt}
-                  isFavorite={currentFavoriteId ? isFavorite(currentFavoriteId) : false}
-                  offline={weatherFromCache}
-                  comparison={compareWithYesterday(weather.time, weather.temperature_2m, yesterday)}
-                  normal={
-                    forecast &&
-                    compareWithNormal(
-                      forecast.temperature_2m_max[0],
-                      normalHigh,
-                      shownUnits.temperature,
-                    )
-                  }
-                  nowcast={getNowcast(minutely)}
-                  alerts={alerts}
-                  refreshing={weatherRefreshing}
-                  onRefresh={handleRefresh}
-                  onShare={() =>
-                    share({
-                      title: document.title,
-                      text: `${cityName}: ${Math.round(weather.temperature_2m)}${tWithUnits.temp_unit}, ${getWeatherLabel(weather.weather_code, t.weather, t.weather_unknown).toLowerCase()}`,
-                      url: window.location.href,
-                    })
-                  }
-                  shareCopied={shareCopied}
-                  onToggleFavorite={handleToggleFavorite}
-                  t={tWithUnits}
-                />
-              )}
+              <div ref={swipeRef} className={styles.swipe}>
+                {showWeatherSkeleton && <WeatherCardSkeleton />}
+
+                {showWeather && (
+                  <WeatherCard
+                    city={cityName}
+                    weather={weather}
+                    description={getWeatherLabel(
+                      weather.weather_code,
+                      t.weather,
+                      t.weather_unknown,
+                    )}
+                    updatedAt={updatedAt}
+                    isFavorite={currentFavoriteId ? isFavorite(currentFavoriteId) : false}
+                    offline={weatherFromCache}
+                    comparison={compareWithYesterday(
+                      weather.time,
+                      weather.temperature_2m,
+                      yesterday,
+                    )}
+                    normal={
+                      forecast &&
+                      compareWithNormal(
+                        forecast.temperature_2m_max[0],
+                        normalHigh,
+                        shownUnits.temperature,
+                      )
+                    }
+                    nowcast={getNowcast(minutely)}
+                    alerts={alerts}
+                    refreshing={weatherRefreshing}
+                    onRefresh={handleRefresh}
+                    onShare={() =>
+                      share({
+                        title: document.title,
+                        text: `${cityName}: ${Math.round(weather.temperature_2m)}${tWithUnits.temp_unit}, ${getWeatherLabel(weather.weather_code, t.weather, t.weather_unknown).toLowerCase()}`,
+                        url: window.location.href,
+                      })
+                    }
+                    shareCopied={shareCopied}
+                    onToggleFavorite={handleToggleFavorite}
+                    t={tWithUnits}
+                  />
+                )}
+              </div>
+              {displayCoords && <SwipeDots stops={swipeStops} index={swipeIndex} />}
             </div>
 
             <div ref={forecastRef} className={styles.aside}>

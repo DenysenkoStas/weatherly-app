@@ -1,0 +1,1 @@
+export { SwipeDots } from './SwipeDots'

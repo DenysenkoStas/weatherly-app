@@ -1,0 +1,50 @@
+@use '../../styles/breakpoints' as *;
+
+// Swipes are for touch screens below the desktop layout, where the chips wrap under the search
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  max-width: 100%;
+
+  @media (min-width: $desktop), (hover: hover) and (pointer: fine) {
+    display: none;
+  }
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.4;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.location {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.active {
+  opacity: 1;
+  background: var(--text);
+
+  &.location {
+    background: none;
+    color: var(--text);
+  }
+}

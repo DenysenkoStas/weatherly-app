@@ -34,7 +34,11 @@ export const MotionContext = createContext<Motion>('auto')
 
 // The icons animate themselves (SMIL), which CSS can't stop, so the component picks the copy
 export function useShouldAnimate(): boolean {
-  const motion = useContext(MotionContext)
+  return useShouldAnimateFor(useContext(MotionContext))
+}
+
+// For the component that provides the context itself
+export function useShouldAnimateFor(motion: Motion): boolean {
   const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   return motion === 'on' || (motion === 'auto' && !prefersReducedMotion)
 }
