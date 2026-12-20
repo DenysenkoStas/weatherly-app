@@ -3,6 +3,15 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// The glyph keeps to the middle half on a full-bleed background, so the same file works as is
+// and under a launcher's mask
+function shortcutIcons(src: string) {
+  return [
+    { src, sizes: '192x192', type: 'image/png' },
+    { src, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+  ]
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -25,6 +34,22 @@ export default defineConfig({
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
+          },
+        ],
+        // Long-press menu of the installed app (Android, desktop). The manifest is static and
+        // in English like the rest of it; the app reads `action` once and removes it from the address
+        shortcuts: [
+          {
+            name: 'My location',
+            short_name: 'Location',
+            url: './?action=locate',
+            icons: shortcutIcons('shortcut-location-192x192.png'),
+          },
+          {
+            name: 'Search for a city',
+            short_name: 'Search',
+            url: './?action=search',
+            icons: shortcutIcons('shortcut-search-192x192.png'),
           },
         ],
       },

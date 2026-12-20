@@ -19,9 +19,10 @@ const KYIV = city(3, 'Kyiv')
 const onSelect = vi.fn()
 const onClearRecent = vi.fn()
 
-function renderSearch(recentCities = [LVIV, ODESA]) {
+function renderSearch(recentCities = [LVIV, ODESA], autoFocus = false) {
   render(
     <SearchBar
+      autoFocus={autoFocus}
       placeholder="Search"
       onSearch={vi.fn()}
       onReset={vi.fn()}
@@ -95,6 +96,12 @@ describe('SearchBar recent cities', () => {
     fireEvent.click(clear)
     expect(onClearRecent).toHaveBeenCalledOnce()
     expect(document.activeElement).toBe(input)
+  })
+
+  it('opens with the field focused on mount for the "Search" shortcut', () => {
+    const input = renderSearch([LVIV, ODESA], true)
+    expect(document.activeElement).toBe(input)
+    expect(optionNames()).toEqual(['LvivUkraine', 'OdesaUkraine'])
   })
 
   it('opens nothing when there are none', () => {

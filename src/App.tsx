@@ -52,8 +52,10 @@ import {
   getOutfit,
   getSky,
   getWeatherLabel,
+  parseLaunchAction,
   parseLocationParams,
   withLocationParams,
+  withoutLaunchAction,
 } from './utils'
 import styles from './App.module.scss'
 
@@ -62,6 +64,8 @@ const MOBILE_QUERY = '(max-width: 1079px)'
 const MAX_RECENT_SHOWN = 5
 
 function App() {
+  // A PWA shortcut; read once, the address loses it right away
+  const [launchAction] = useState(() => parseLaunchAction(window.location.search))
   // On start: a city from the link, then the last viewed city, then geolocation
   const [initialLocation] = useState(
     () => parseLocationParams(window.location.search) ?? loadLastLocation(),
@@ -96,7 +100,7 @@ function App() {
     denied: geolocDenied,
     supported: geolocSupported,
     request: requestGeolocation,
-  } = useGeolocation({ auto: !initialLocation })
+  } = useGeolocation({ auto: !initialLocation || launchAction === 'locate' })
   const { cityName, fetchCityName } = useReverseGeocoding(language)
   const { airQuality, loading: airQualityLoading, fetch: fetchAirQuality } = useAirQuality()
   const { favorites, isFavorite, toggleFavorite, removeFavorite, reorderFavorites } = useFavorites()
@@ -104,10 +108,21 @@ function App() {
 
   const [selectedCoords, setSelectedCoords] = useState<Coords | null>(initialLocation)
 
+  // The "My location" shortcut: the last city stays on screen until the position arrives,
+  // like after the location button; a city picked meanwhile cancels it
+  const [followLocation, setFollowLocation] = useState(
+    launchAction === 'locate' && !!initialLocation,
+  )
+
   const geoCoords = useMemo<Coords | null>(
     () => (latitude !== null && longitude !== null ? { lat: latitude, lon: longitude } : null),
     [latitude, longitude],
   )
+
+  if (followLocation && !geolocLoading) {
+    setFollowLocation(false)
+    if (geoCoords) setSelectedCoords(null)
+  }
 
   const displayCoords = useMemo(() => selectedCoords ?? geoCoords, [selectedCoords, geoCoords])
 
@@ -172,7 +187,7 @@ function App() {
 
   // Keep the address bar shareable; replaceState, so city changes don't flood the history
   useEffect(() => {
-    const href = withLocationParams(window.location.href, displayCoords)
+    const href = withLocationParams(withoutLaunchAction(window.location.href), displayCoords)
     if (href !== window.location.href) {
       window.history.replaceState(window.history.state, '', href)
     }
@@ -198,6 +213,7 @@ function App() {
     (city: GeoResult) => {
       reset()
       addRecentCity(city)
+      setFollowLocation(false)
       setSelectedCoords({ lat: city.latitude, lon: city.longitude })
     },
     [reset, addRecentCity],
@@ -238,6 +254,7 @@ function App() {
   const isViewingLocation = !selectedCoords && !!geoCoords
 
   const handleSelectFavorite = useCallback((city: FavoriteCity) => {
+    setFollowLocation(false)
     setSelectedCoords({ lat: city.latitude, lon: city.longitude })
   }, [])
 
@@ -368,6 +385,7 @@ function App() {
             <h1 className={styles.logo}>{t.appName}</h1>
             <div className={styles.headerSearch}>
               <SearchBar
+                autoFocus={launchAction === 'search'}
                 placeholder={t.searchPlaceholder}
                 onSearch={handleSearch}
                 onReset={reset}

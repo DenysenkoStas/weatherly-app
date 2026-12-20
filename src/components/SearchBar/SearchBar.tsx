@@ -20,6 +20,8 @@ interface SearchBarProps {
   onClearRecent: () => void
   recentLabel: string
   clearRecentLabel: string
+  /** Focus the field on mount (the "Search" PWA shortcut); the recent cities open with it */
+  autoFocus?: boolean
 }
 
 export function SearchBar({
@@ -36,6 +38,7 @@ export function SearchBar({
   onClearRecent,
   recentLabel,
   clearRecentLabel,
+  autoFocus = false,
 }: SearchBarProps) {
   const inputId = useId()
   const listboxId = useId()
@@ -64,6 +67,11 @@ export function SearchBar({
   useEffect(() => {
     onSearchRef.current = onSearch
   }, [onSearch])
+
+  // Only on mount: the prop never changes later
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus()
+  }, [autoFocus])
 
   // "/" from anywhere on the page. The same key gives "." in the Ukrainian layout, so the
   // physical key counts too ("?" with Shift doesn't)
