@@ -1,11 +1,10 @@
-# Weekly dependency updates; security updates come right away regardless of the schedule
+# Monthly dependency updates; security updates come right away regardless of the schedule
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Europe/Kyiv
     # Minor and patch updates in one PR; each major one separately, as it may break things
     groups:
@@ -20,8 +19,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Europe/Kyiv
     groups:
       github-actions:
