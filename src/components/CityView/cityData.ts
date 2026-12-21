@@ -6,6 +6,7 @@ import type {
   WeatherMinutely15,
   YesterdayHourly,
 } from '../../types'
+import type { UseWeatherReturn } from '../../hooks/useWeather'
 
 /** The current weather of a city, ready to show: with its name */
 export interface CityNow {
@@ -27,4 +28,21 @@ export interface CityForecast {
   yesterday: YesterdayHourly | null
   timezone: string
   coords: Coords
+}
+
+/** null while the weather or the name loads */
+export function toCityNow(report: UseWeatherReturn, name: string | null): CityNow | null {
+  const { weather, updatedAt, minutely, fromCache, refreshing, loading } = report
+  if (loading || !weather || !name || !updatedAt) return null
+  return { name, weather, updatedAt, minutely, offline: fromCache, refreshing }
+}
+
+/** null while the weather loads */
+export function toCityForecast(
+  report: UseWeatherReturn,
+  coords: Coords | null,
+): CityForecast | null {
+  const { forecast, hourly, yesterday, timezone, loading } = report
+  if (loading || !forecast || !hourly || !timezone || !coords) return null
+  return { daily: forecast, hourly, yesterday, timezone, coords }
 }

@@ -1,2 +1,3 @@
 export { CityView } from './CityView'
-export type { CityForecast, CityNow } from './cityData'
+export { WeatherStatus } from './WeatherStatus'
+export { toCityForecast, toCityNow } from './cityData'

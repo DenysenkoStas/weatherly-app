@@ -15,7 +15,7 @@ const WEATHER_API = 'https://api.open-meteo.com/v1/forecast'
 // The current 15-minute step and 2 hours after it
 const NOWCAST_STEPS = 9
 
-interface UseWeatherReturn {
+export interface UseWeatherReturn {
   weather: WeatherCurrent | null
   forecast: WeatherDaily | null
   hourly: WeatherHourly | null
