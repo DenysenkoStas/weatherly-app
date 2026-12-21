@@ -1,0 +1,57 @@
+@use '../../styles/breakpoints' as *;
+
+// Mobile: logo and toggles on top, search and favorites below.
+// Desktop: everything in one row so both columns start right under the header.
+.header {
+  display: grid;
+  grid-template-areas:
+    'logo actions'
+    'search search'
+    'favorites favorites';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+
+  @media (min-width: $desktop) {
+    grid-template-areas: 'logo search favorites actions';
+    grid-template-columns: auto 300px minmax(0, 1fr) auto;
+    column-gap: 24px;
+    max-width: 1040px;
+  }
+}
+
+.search {
+  grid-area: search;
+  margin-top: 32px;
+
+  @media (min-width: $desktop) {
+    margin-top: 0;
+  }
+}
+
+.favorites {
+  grid-area: favorites;
+  min-width: 0;
+  margin-top: 12px;
+
+  &:empty {
+    display: none;
+  }
+
+  @media (min-width: $desktop) {
+    margin-top: 0;
+  }
+}
+
+.logo {
+  grid-area: logo;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}

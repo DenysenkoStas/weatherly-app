@@ -1,0 +1,35 @@
+@use '../../styles/breakpoints' as *;
+
+.main,
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+// The current weather card (or its skeleton), moved by the finger on a swipe between favorites
+.swipe {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  touch-action: pan-y;
+
+  @media (min-width: $desktop) {
+    flex: 1;
+    touch-action: auto;
+  }
+}
+
+// Desktop: a card across both columns
+.wide {
+  grid-column: 1 / -1;
+}
+
+.error {
+  margin-top: 16px;
+  width: 100%;
+  font-size: 15px;
+  color: var(--danger);
+  text-align: center;
+}

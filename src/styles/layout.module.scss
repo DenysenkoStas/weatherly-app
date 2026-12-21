@@ -1,0 +1,25 @@
+@use './breakpoints' as *;
+
+// Under the header: one column, from $desktop two
+.layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+
+  @media (min-width: $desktop) {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    margin-top: 8px;
+    column-gap: 16px;
+    max-width: 1040px;
+  }
+}
+
+// Nothing to show on the left yet (search lives in the header): centre the empty state
+.empty {
+  @media (min-width: $desktop) {
+    grid-template-columns: minmax(0, 640px);
+    justify-content: center;
+  }
+}

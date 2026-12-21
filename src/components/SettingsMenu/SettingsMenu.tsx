@@ -31,7 +31,7 @@ interface SettingsMenuTranslations {
   motion_modes: Record<Motion, string>
 }
 
-interface SettingsMenuProps {
+export interface SettingsMenuProps {
   units: Units
   onTemperatureChange: (unit: TemperatureUnit) => void
   onWindChange: (unit: WindUnit) => void
