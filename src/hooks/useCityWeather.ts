@@ -12,7 +12,7 @@ import { useWeather } from './useWeather'
  */
 export function useCityWeather(coords: Coords | null, units: Units, onRefresh: () => void) {
   const report = useWeather()
-  const { fetch: fetchWeather, loading, updatedAt, fromCache } = report
+  const { fetch: fetchWeather, loading, updatedAt, fromCache, error } = report
   const { airQuality, loading: loadingAirQuality, fetch: fetchAirQuality } = useAirQuality()
 
   // Units the weather was last requested in: a city change reads them without refetching on unit changes
@@ -43,12 +43,12 @@ export function useCityWeather(coords: Coords | null, units: Units, onRefresh: (
 
   useRefreshWhenStale(updatedAt, refresh)
 
-  // Showing the offline copy: refresh as soon as the network is back
+  // Showing the offline copy or an error: refresh as soon as the network is back
   useEffect(() => {
-    if (!fromCache) return
+    if (!fromCache && !error) return
     window.addEventListener('online', refresh)
     return () => window.removeEventListener('online', refresh)
-  }, [fromCache, refresh])
+  }, [fromCache, error, refresh])
 
   // After the effects above: the forecast itself is requested first
   const normalHigh = useNormalHigh(coords, report.forecast?.time[0])

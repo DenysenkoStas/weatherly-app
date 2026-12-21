@@ -113,8 +113,10 @@ function App() {
 
   // While re-locating from the header the current city stays visible
   const loading = report.loading || (geolocation.loading && !coords)
-  const loadingNow = loading || (!!coords && (!weather || !cityName))
-  const loadingForecast = loading || (!!coords && !forecast)
+  // After an error nothing more is coming: no skeletons, only the message
+  const waiting = !!coords && !report.error
+  const loadingNow = loading || (waiting && (!weather || !cityName))
+  const loadingForecast = loading || (waiting && !forecast)
   const now = useMemo(() => toCityNow(report, cityName), [report, cityName])
   const cityForecast = useMemo(() => toCityForecast(report, coords), [report, coords])
   // Labels follow the data on screen, so a pending refetch never shows °F next to °C values
@@ -135,6 +137,7 @@ function App() {
               hourly: cityForecast?.hourly ?? null,
               timezone: report.timezone,
               yesterday: report.yesterday,
+              error: !!report.error,
             }}
             second={compare.city}
             units={shownUnits}

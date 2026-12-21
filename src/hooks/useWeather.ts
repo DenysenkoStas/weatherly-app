@@ -85,6 +85,21 @@ export function useWeather(): UseWeatherReturn {
         setFromCache(cached)
       }
 
+      // Of a new place nothing is known: the previous city's data must not stay under its name
+      const fail = () => {
+        setError('fetch_failed')
+        if (silent) return
+        setYesterday(null)
+        setWeather(null)
+        setForecast(null)
+        setHourly(null)
+        setMinutely(null)
+        setTimezone(null)
+        setUpdatedAt(null)
+        setUnits(null)
+        setFromCache(false)
+      }
+
       setLoading(!silent)
       setRefreshing(silent)
       setError(null)
@@ -153,7 +168,7 @@ export function useWeather(): UseWeatherReturn {
         const res = await globalThis.fetch(url, { signal })
         if (signal.aborted) return
         if (!res.ok) {
-          setError('fetch_failed')
+          fail()
           return
         }
 
@@ -163,7 +178,7 @@ export function useWeather(): UseWeatherReturn {
         show(data, cachedAt ? new Date(cachedAt) : new Date(), cachedAt !== null)
       } catch {
         // Aborted by a newer request; otherwise no network and no saved copy of this place
-        if (!signal.aborted) setError('fetch_failed')
+        if (!signal.aborted) fail()
       } finally {
         if (!signal.aborted) {
           setLoading(false)

@@ -89,4 +89,22 @@ describe('useWeather', () => {
     expect(result.current.error).toBe('fetch_failed')
     expect(result.current.fromCache).toBe(false)
   })
+
+  it("drops the previous city's data when a new one fails, but keeps it when a refresh does", async () => {
+    const fetchMock = vi.fn<typeof fetch>(ok)
+    vi.stubGlobal('fetch', fetchMock)
+    const { result } = renderHook(() => useWeather())
+    await act(() => result.current.fetch(49.59, 34.55))
+
+    fetchMock.mockImplementation(() => Promise.resolve(new Response(null, { status: 500 })))
+    await act(() => result.current.fetch(49.59, 34.55, { silent: true }))
+    expect(result.current.error).toBe('fetch_failed')
+    expect(result.current.weather?.temperature_2m).toBe(3)
+
+    await act(() => result.current.fetch(50.45, 30.52))
+    expect(result.current.error).toBe('fetch_failed')
+    expect(result.current.weather).toBeNull()
+    expect(result.current.forecast).toBeNull()
+    expect(result.current.updatedAt).toBeNull()
+  })
 })

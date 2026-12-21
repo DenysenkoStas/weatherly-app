@@ -107,9 +107,12 @@ export const CityView = memo(function CityView({
       units,
     })
 
+  // The message has no cards next to it: centred on the page, not in the left column
+  const isErrorOnly = !!error && !loadingNow && !loadingForecast && !now && !forecast
+
   return (
     <main className={layout.layout}>
-      <div className={styles.main}>
+      <div className={`${styles.main}${isErrorOnly ? ` ${styles.wide}` : ''}`}>
         {error && (
           <p className={styles.error} role="alert">
             {t.errors[error as keyof typeof t.errors]}
@@ -122,7 +125,7 @@ export const CityView = memo(function CityView({
             <NowCard now={now} forecast={forecast} units={units} t={tWithUnits} {...nowCardProps} />
           )}
         </div>
-        {swipeStops && <SwipeDots stops={swipeStops} index={swipeIndex} />}
+        {swipeStops && (loadingNow || now) && <SwipeDots stops={swipeStops} index={swipeIndex} />}
       </div>
 
       <div ref={forecastRef} className={styles.aside}>
