@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { Coords, FavoriteCity, GeoResult, Language } from '../types'
-import { getPlaceName } from '../utils'
+import { formatCoords, getPlaceName } from '../utils'
 import { makeFavoriteId } from './useFavorites'
 
 type NamedPlace = Pick<GeoResult, 'latitude' | 'longitude' | 'name'>
@@ -31,8 +31,12 @@ export function usePlaceNames(
 
   /** The picked name of the place, if it suits the language */
   const findPlaceName = useCallback(
-    (coords: Coords | null) =>
-      getPlaceName(names, coords && makeFavoriteId(coords.lat, coords.lon), language),
+    (coords: Coords | null) => {
+      if (!coords) return null
+      const name = getPlaceName(names, makeFavoriteId(coords.lat, coords.lon), language)
+      // A favorite saved while its name was missing: not a name, ask for the real one
+      return name === formatCoords(coords) ? null : name
+    },
     [names, language],
   )
 

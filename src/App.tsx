@@ -46,15 +46,20 @@ function App() {
   const currentId = coords && makeFavoriteId(coords.lat, coords.lon)
 
   const compare = useCompare({ units, language, findPlaceName })
-  const { isOpen: isComparing, setCity: setCompareCity } = compare
+  const { isOpen: isComparing, setCity: setCompareCity, refresh: refreshCompared } = compare
+
+  const { name: cityName, retryName } = useCityName(coords, findPlaceName(coords), language)
+  const handleRefreshed = useCallback(() => {
+    retryName()
+    refreshCompared()
+  }, [retryName, refreshCompared])
 
   const { report, airQuality, loadingAirQuality, normalHigh, highSpread, refresh } = useCityWeather(
     coords,
     units,
-    compare.refresh,
+    handleRefreshed,
   )
   const { weather, forecast } = report
-  const cityName = useCityName(coords, findPlaceName(coords), language)
   const { selectedDayIndex, selectDay } = useDaySelection(coords, forecast?.time.length ?? 1)
   const { shownRecentCities, compareChoices } = useCityLists(favorites, recentCities, currentId)
   // Asked again with every update of the main forecast, so the chips are as fresh as the card
@@ -131,7 +136,7 @@ function App() {
         <main className={layout.layout}>
           <CompareView
             first={{
-              name: now?.name ?? null,
+              name: now?.name ?? (report.error ? cityName : null),
               weather: now?.weather ?? null,
               forecast: cityForecast?.daily ?? null,
               hourly: cityForecast?.hourly ?? null,
@@ -144,6 +149,7 @@ function App() {
             selectedDayIndex={selectedDayIndex}
             onSelectDay={selectDay}
             onClose={compare.close}
+            onRetry={refresh}
             focusKey={compare.focusKey}
             onRemoveSecond={compare.removeCity}
             choices={compareChoices}
@@ -178,6 +184,7 @@ function App() {
         loadingNow={loadingNow}
         loadingForecast={loadingForecast}
         error={error}
+        canRetry={!!report.error}
         airQuality={airQuality}
         loadingAirQuality={loadingAirQuality}
         units={shownUnits}

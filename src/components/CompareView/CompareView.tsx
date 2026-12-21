@@ -20,6 +20,8 @@ interface CompareViewProps {
   selectedDayIndex: number
   onSelectDay: (index: number) => void
   onClose: () => void
+  /** Asks again for the weather that failed to load */
+  onRetry: () => void
   onRemoveSecond: () => void
   choices: FavoriteCity[]
   onChoose: (city: FavoriteCity) => void
@@ -35,6 +37,7 @@ export function CompareView({
   selectedDayIndex,
   onSelectDay,
   onClose,
+  onRetry,
   onRemoveSecond,
   choices,
   onChoose,
@@ -86,12 +89,13 @@ export function CompareView({
           </button>
         </div>
         <div className={styles.columns}>
-          <CityColumn city={first} side="a" tempUnit={tempUnit} t={t} />
+          <CityColumn city={first} side="a" tempUnit={tempUnit} onRetry={onRetry} t={t} />
           {second ? (
             <CityColumn
               city={second}
               side="b"
               tempUnit={tempUnit}
+              onRetry={onRetry}
               onRemove={onRemoveSecond}
               t={t}
             />

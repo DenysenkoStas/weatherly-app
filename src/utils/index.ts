@@ -11,7 +11,7 @@ export {
   getCompassIndex,
 } from './sun'
 export type { PolarState, UvLevel } from './sun'
-export { isValidCoords, parseLocationParams, withLocationParams } from './coords'
+export { formatCoords, isValidCoords, parseLocationParams, withLocationParams } from './coords'
 export { parseLaunchAction, withoutLaunchAction } from './launchAction'
 export type { LaunchAction } from './launchAction'
 export { AQI_LEVELS, getAqiLevel, getAqiScalePosition, getAirForecast } from './airQuality'

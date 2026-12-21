@@ -13,6 +13,7 @@ import { ForecastCard } from '../ForecastCard'
 import { ForecastCardSkeleton } from '../ForecastCardSkeleton'
 import { OutfitCard } from '../OutfitCard'
 import { OutfitCardSkeleton } from '../OutfitCardSkeleton'
+import { RetryButton } from '../RetryButton'
 import { SwipeDots } from '../SwipeDots'
 import { WeatherCardSkeleton } from '../WeatherCardSkeleton'
 import { WeatherDetails } from '../WeatherDetails'
@@ -29,6 +30,8 @@ interface CityViewProps extends Omit<NowCardProps, 'now' | 't'> {
   loadingNow: boolean
   loadingForecast: boolean
   error: string | null
+  /** The error is about the weather, so a refresh may help */
+  canRetry: boolean
   airQuality: AirQualityResponse | null
   loadingAirQuality: boolean
   highSpread: HighSpread | null
@@ -53,6 +56,7 @@ export const CityView = memo(function CityView({
   loadingNow,
   loadingForecast,
   error,
+  canRetry,
   airQuality,
   loadingAirQuality,
   units,
@@ -114,9 +118,10 @@ export const CityView = memo(function CityView({
     <main className={layout.layout}>
       <div className={`${styles.main}${isErrorOnly ? ` ${styles.wide}` : ''}`}>
         {error && (
-          <p className={styles.error} role="alert">
-            {t.errors[error as keyof typeof t.errors]}
-          </p>
+          <div className={styles.error}>
+            <p role="alert">{t.errors[error as keyof typeof t.errors]}</p>
+            {canRetry && <RetryButton onClick={nowCardProps.onRefresh} label={t.retry} />}
+          </div>
         )}
 
         <div ref={swipeRef} className={styles.swipe}>

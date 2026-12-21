@@ -16,6 +16,11 @@ function formatCoord(value: number): string {
   return String(Number(value.toFixed(2)))
 }
 
+/** Stands in for the name of a place without one: "49.59, 34.55" */
+export function formatCoords({ lat, lon }: Coords): string {
+  return `${lat.toFixed(2)}, ${lon.toFixed(2)}`
+}
+
 /** Reads `?lat=…&lon=…` from a query string */
 export function parseLocationParams(search: string): Coords | null {
   const params = new URLSearchParams(search)

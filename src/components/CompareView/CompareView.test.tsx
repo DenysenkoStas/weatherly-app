@@ -60,6 +60,7 @@ function renderView(props: Partial<Parameters<typeof CompareView>[0]> = {}) {
   const handlers = {
     onSelectDay: vi.fn(),
     onClose: vi.fn(),
+    onRetry: vi.fn(),
     onRemoveSecond: vi.fn(),
     onChoose: vi.fn(),
   }

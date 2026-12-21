@@ -32,6 +32,12 @@ describe('usePlaceNames', () => {
     expect(result.current.findPlaceName(null)).toBeNull()
   })
 
+  it("doesn't take the coordinates of a favorite without a name for its name", () => {
+    const nameless = { ...favorite, name: '35.69, 139.69' }
+    const { result } = renderHook(() => usePlaceNames([nameless], [], 'en'))
+    expect(result.current.findPlaceName(tokyo)).toBeNull()
+  })
+
   it('remembers a picked city also after it leaves the lists', () => {
     const { result, rerender } = renderHook(({ cities }) => usePlaceNames([], cities, 'uk'), {
       initialProps: { cities: [recent] },

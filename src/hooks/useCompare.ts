@@ -44,12 +44,13 @@ export function useCompare({ units, language, findPlaceName }: UseCompareOptions
     void fetch(coords.lat, coords.lon, { units })
   }, [coords, units, fetch])
 
-  const name = useCityName(coords, findPlaceName(coords), language)
+  const { name, retryName } = useCityName(coords, findPlaceName(coords), language)
 
   const refresh = useCallback(() => {
     if (!coords) return
     void fetch(coords.lat, coords.lon, { silent: true, units })
-  }, [coords, units, fetch])
+    retryName()
+  }, [coords, units, fetch, retryName])
 
   const open = useCallback(() => setState({ coords: null, focusKey: 1 }), [])
 

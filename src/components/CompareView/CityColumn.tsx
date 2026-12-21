@@ -2,6 +2,7 @@ import type { Translations } from '../../types'
 import { getWeatherLabel } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
 import { MeteoIcon } from '../MeteoIcon'
+import { RetryButton } from '../RetryButton'
 import type { CompareCity, Side } from './compareCity'
 import shared from './shared.module.scss'
 import styles from './City.module.scss'
@@ -10,13 +11,14 @@ interface CityColumnProps {
   city: CompareCity
   side: Side
   tempUnit: string
+  onRetry: () => void
   /** With it the city gets a button to remove it from the comparison */
   onRemove?: () => void
   t: Translations
 }
 
 /** The weather now in one of the two cities */
-export function CityColumn({ city, side, tempUnit, onRemove, t }: CityColumnProps) {
+export function CityColumn({ city, side, tempUnit, onRetry, onRemove, t }: CityColumnProps) {
   const { name, weather, error } = city
   const removeLabel = name && t.compare.remove.replace('{city}', name)
 
@@ -54,9 +56,10 @@ export function CityColumn({ city, side, tempUnit, onRemove, t }: CityColumnProp
           </p>
         </>
       ) : error ? (
-        <p className={styles.error} role="alert">
-          {t.errors.fetch_failed}
-        </p>
+        <div className={styles.error}>
+          <p role="alert">{t.errors.fetch_failed}</p>
+          <RetryButton onClick={onRetry} label={t.retry} />
+        </div>
       ) : (
         <div className={styles.loadingBlock} aria-hidden />
       )}

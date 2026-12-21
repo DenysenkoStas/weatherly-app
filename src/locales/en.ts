@@ -138,6 +138,7 @@ export const en = {
   offline: 'offline',
   loading_weather: 'Loading the weather…',
   refresh: 'Refresh',
+  retry: 'Try again',
   share: 'Share',
   link_copied: 'Link copied',
   air_quality: 'Air quality',

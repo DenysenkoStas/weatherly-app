@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidCoords, parseLocationParams, withLocationParams } from './coords'
+import { formatCoords, isValidCoords, parseLocationParams, withLocationParams } from './coords'
 
 describe('isValidCoords', () => {
   it('accepts coordinates within range', () => {
@@ -12,6 +12,13 @@ describe('isValidCoords', () => {
     expect(isValidCoords(91, 34)).toBe(false)
     expect(isValidCoords(49, -181)).toBe(false)
     expect(isValidCoords(Number.NaN, 34)).toBe(false)
+  })
+})
+
+describe('formatCoords', () => {
+  it('always has two decimals', () => {
+    expect(formatCoords({ lat: 49.58925, lon: 34.5 })).toBe('49.59, 34.50')
+    expect(formatCoords({ lat: -33.87, lon: 151.21 })).toBe('-33.87, 151.21')
   })
 })
 

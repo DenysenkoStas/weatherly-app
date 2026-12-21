@@ -138,6 +138,7 @@ export const uk = {
   offline: 'офлайн',
   loading_weather: 'Завантаження погоди…',
   refresh: 'Оновити',
+  retry: 'Спробувати ще раз',
   share: 'Поділитися',
   link_copied: 'Посилання скопійовано',
   air_quality: 'Якість повітря',
