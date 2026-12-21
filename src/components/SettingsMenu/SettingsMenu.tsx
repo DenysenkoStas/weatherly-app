@@ -7,6 +7,7 @@ import type {
   Units,
   WindUnit,
 } from '../../types'
+import { SegmentedControl } from '../SegmentedControl'
 import { SettingsIcon } from '../ThemeIcons'
 import styles from './SettingsMenu.module.scss'
 
@@ -44,45 +45,6 @@ interface SettingsMenuProps {
   buttonClassName?: string
   iconClassName?: string
   t: SettingsMenuTranslations
-}
-
-interface OptionGroupProps<T extends string> {
-  name: string
-  legend: string
-  options: readonly T[]
-  value: T
-  labels: Record<T, string>
-  onChange: (value: T) => void
-}
-
-function OptionGroup<T extends string>({
-  name,
-  legend,
-  options,
-  value,
-  labels,
-  onChange,
-}: OptionGroupProps<T>) {
-  return (
-    <fieldset className={styles.group}>
-      <legend className={styles.legend}>{legend}</legend>
-      <div className={styles.segmented}>
-        {options.map((option) => (
-          <label key={option} className={styles.option}>
-            <input
-              className={styles.input}
-              type="radio"
-              name={name}
-              value={option}
-              checked={value === option}
-              onChange={() => onChange(option)}
-            />
-            <span className={styles.optionLabel}>{labels[option]}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
 }
 
 export function SettingsMenu({
@@ -146,40 +108,35 @@ export function SettingsMenu({
 
       {isOpen && (
         <div id={menuId} className={styles.menu} role="group" aria-label={t.settings}>
-          <OptionGroup
-            name={`${menuId}-temperature`}
+          <SegmentedControl
             legend={t.temperature}
             options={TEMPERATURE_UNITS}
             value={units.temperature}
             labels={t.temp_units}
             onChange={onTemperatureChange}
           />
-          <OptionGroup
-            name={`${menuId}-wind`}
+          <SegmentedControl
             legend={t.wind}
             options={WIND_UNITS}
             value={units.wind}
             labels={t.wind_units}
             onChange={onWindChange}
           />
-          <OptionGroup
-            name={`${menuId}-pressure`}
+          <SegmentedControl
             legend={t.pressure}
             options={PRESSURE_UNITS}
             value={pressureUnit}
             labels={t.pressure_units}
             onChange={onPressureChange}
           />
-          <OptionGroup
-            name={`${menuId}-time`}
+          <SegmentedControl
             legend={t.time_format}
             options={TIME_FORMATS}
             value={timeFormat}
             labels={t.time_formats}
             onChange={onTimeFormatChange}
           />
-          <OptionGroup
-            name={`${menuId}-motion`}
+          <SegmentedControl
             legend={t.motion}
             options={MOTION_MODES}
             value={motion}

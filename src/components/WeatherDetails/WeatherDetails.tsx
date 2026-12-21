@@ -25,6 +25,8 @@ import {
 import { getMoonIcon } from '../../utils/wmoIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
+import { WindArrowIcon } from '../ThemeIcons'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './WeatherDetails.module.scss'
 
 export interface WeatherDetailsTranslations extends Record<PolarState, string> {
@@ -111,7 +113,7 @@ export function WeatherDetails({ weather, sun, pressureUnit, t }: WeatherDetails
       <span className={styles.moonText}>
         {t.moon_phases[moon.phase]}
         <span aria-hidden="true">{'\u00a0·\u00a0'}</span>
-        <span className={styles.visuallyHidden}>, {t.moon_illuminated} </span>
+        <span className={a11y.visuallyHidden}>, {t.moon_illuminated} </span>
         {Math.round(moon.illumination * 100)}%
       </span>
     </span>
@@ -132,19 +134,7 @@ export function WeatherDetails({ weather, sun, pressureUnit, t }: WeatherDetails
           label={t.wind}
           value={
             <>
-              <svg
-                className={styles.windArrow}
-                style={{ transform: `rotate(${weather.wind_direction_10m + 180}deg)` }}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 20V4M6 10l6-6 6 6" />
-              </svg>
+              <WindArrowIcon className={styles.windArrow} direction={weather.wind_direction_10m} />
               {wind} {t.wind_unit}
             </>
           }
@@ -156,7 +146,7 @@ export function WeatherDetails({ weather, sun, pressureUnit, t }: WeatherDetails
                   <span aria-hidden="true">
                     , {t.wind_up_to.replace('{n}', String(gusts)).replaceAll(' ', '\u00a0')}
                   </span>
-                  <span className={styles.visuallyHidden}>
+                  <span className={a11y.visuallyHidden}>
                     , {t.wind_gusts.replace('{n}', String(gusts))}
                   </span>
                 </>

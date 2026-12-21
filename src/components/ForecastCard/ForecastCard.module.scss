@@ -1,6 +1,5 @@
 @use '../../styles/breakpoints' as *;
 @use '../../styles/scrollbar' as *;
-@use '../../styles/a11y' as *;
 @use '../../styles/fade' as *;
 
 .card {
@@ -146,10 +145,6 @@
   color: var(--accent);
 }
 
-.visuallyHidden {
-  @include visually-hidden;
-}
-
 .hourlySection {
   display: flex;
   flex: 1;
@@ -195,72 +190,16 @@
 }
 
 .views {
-  display: grid;
-  // Equal options across the narrow card, compact next to the heading
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 2px;
-
+  // Compact next to the heading; equal options across the narrow card
   @media (min-width: $desktop) {
-    grid-auto-columns: auto;
+    --segment-columns: auto;
   }
-
-  margin: 0;
-  padding: 3px;
-  min-width: 0;
-  background: var(--surface-hover);
-  border: none;
-  border-radius: 8px;
-}
-
-.view {
-  position: relative;
-  display: flex;
-}
-
-.viewInput {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.viewLabel {
-  flex: 1;
-  padding: 3px 8px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  // --text-muted falls short of 4.5:1 on the switch background in the dark theme
-  color: var(--text);
-  border-radius: 6px;
-  transition:
-    color 0.2s,
-    background 0.2s;
 
   // The four options still fit a 320px screen
   @media (max-width: 400px) {
-    padding-inline: 4px;
-    font-size: 11px;
+    --segment-padding: 4px;
+    --segment-font-size: 11px;
   }
-}
-
-.viewInput:hover + .viewLabel {
-  color: var(--text-heading);
-}
-
-.viewInput:checked + .viewLabel {
-  color: var(--text-heading);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
-}
-
-.viewInput:focus-visible + .viewLabel {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .hourlyScroll {

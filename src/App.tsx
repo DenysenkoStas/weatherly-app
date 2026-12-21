@@ -61,6 +61,7 @@ import {
   withLocationParams,
   withoutLaunchAction,
 } from './utils'
+import a11y from './styles/a11y.module.scss'
 import styles from './App.module.scss'
 
 const MOBILE_QUERY = '(max-width: 1079px)'
@@ -804,7 +805,7 @@ function App() {
 
           <Footer t={t} />
 
-          <p className={styles.visuallyHidden} role="status">
+          <p className={a11y.visuallyHidden} role="status">
             {weatherStatus}
           </p>
         </div>

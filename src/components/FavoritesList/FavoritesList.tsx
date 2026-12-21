@@ -4,6 +4,7 @@ import type { FavoriteCity } from '../../types'
 import { moveItem } from '../../utils'
 import { useHorizontalScroll } from '../../hooks/useHorizontalScroll'
 import { useDragReorder } from './useDragReorder'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './FavoritesList.module.scss'
 
 interface FavoritesListProps {
@@ -141,10 +142,10 @@ export function FavoritesList({
         })}
       </ul>
       {/* The tooltip only shows on hover, screen readers read the hint with each chip */}
-      <p id={hintId} className={styles.visuallyHidden}>
+      <p id={hintId} className={a11y.visuallyHidden}>
         {t.reorder_hint}
       </p>
-      <p className={styles.visuallyHidden} role="status">
+      <p className={a11y.visuallyHidden} role="status">
         {announcement}
       </p>
     </nav>

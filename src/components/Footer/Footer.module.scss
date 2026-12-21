@@ -1,4 +1,3 @@
-@use '../../styles/a11y' as *;
 @use '../../styles/scrollbar' as *;
 
 .footer {
@@ -232,8 +231,4 @@
   @media (max-width: 480px) {
     display: none;
   }
-}
-
-.visuallyHidden {
-  @include visually-hidden;
 }

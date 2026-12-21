@@ -1,5 +1,4 @@
 @use '../../styles/breakpoints' as *;
-@use '../../styles/a11y' as *;
 
 // Two by two; on desktop, where the card is wide enough, all in one row.
 // The longest labels (km/h on a 320px screen, extreme UV with a 12-hour clock) may wrap.
@@ -107,8 +106,4 @@
       text-decoration: underline;
     }
   }
-}
-
-.visuallyHidden {
-  @include visually-hidden;
 }

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { CityList } from '../CityList'
 import type { GeoResult } from '../../types'
 import { isPageShortcut } from '../../utils'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './SearchBar.module.scss'
 
 interface SearchBarProps {
@@ -240,7 +241,7 @@ export function SearchBar({
           />
         )}
       </div>
-      <p className={styles.visuallyHidden} role="status">
+      <p className={a11y.visuallyHidden} role="status">
         {status}
       </p>
     </div>

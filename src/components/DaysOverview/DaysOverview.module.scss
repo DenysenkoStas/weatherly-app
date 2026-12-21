@@ -1,4 +1,3 @@
-@use '../../styles/a11y' as *;
 @use '../../styles/breakpoints' as *;
 
 // Keep in sync with DaysOverviewSkeleton.module.scss
@@ -194,8 +193,4 @@
   border: 2px solid var(--surface);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-}
-
-.visuallyHidden {
-  @include visually-hidden;
 }

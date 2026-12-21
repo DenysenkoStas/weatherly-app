@@ -63,3 +63,4 @@ export {
 } from './compare'
 export type { CompareHours, CompareTimeMode } from './compare'
 export { fitsLanguage, getPlaceName } from './placeNames'
+export { formatDayOfMonth, formatDegrees, formatFullDay, formatShortDay } from './format'

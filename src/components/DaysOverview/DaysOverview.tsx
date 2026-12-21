@@ -1,9 +1,17 @@
 import { useMemo } from 'react'
 import type { TemperatureUnit, WeatherDaily } from '../../types'
-import { getRangeGradient, getRangePosition, getUncertainHighs, getWeatherLabel } from '../../utils'
+import {
+  formatDegrees,
+  formatShortDay,
+  getRangeGradient,
+  getRangePosition,
+  getUncertainHighs,
+  getWeatherLabel,
+} from '../../utils'
 import type { HighSpread } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
 import { MeteoIcon } from '../MeteoIcon'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './DaysOverview.module.scss'
 
 export interface DaysOverviewTranslations {
@@ -28,9 +36,6 @@ interface DaysOverviewProps {
   onSelectDay: (index: number) => void
   t: DaysOverviewTranslations
 }
-
-// Without the letter: two temperatures in every row, the unit is shown elsewhere
-const degrees = (value: number) => `${Math.round(value)}°`
 
 export function DaysOverview({
   forecast,
@@ -57,8 +62,7 @@ export function DaysOverview({
       <h2 className={styles.title}>{title}</h2>
       <ul className={styles.list}>
         {forecast.time.map((dateStr, i) => {
-          const date = new Date(dateStr)
-          const label = i === 0 ? t.today : `${t.days[date.getUTCDay()]} ${date.getUTCDate()}`
+          const label = formatShortDay(dateStr, i === 0, t)
           const min = forecast.temperature_2m_min[i]
           const max = forecast.temperature_2m_max[i]
           const chance = forecast.precipitation_probability_max[i] ?? 0
@@ -87,22 +91,25 @@ export function DaysOverview({
                     aria-hidden
                     title={weather}
                   />
-                  <span className={styles.visuallyHidden}>, {weather}</span>
+                  <span className={a11y.visuallyHidden}>, {weather}</span>
                   {chance > 0 && (
                     <span className={styles.chance} title={t.precipitation_chance}>
-                      <span className={styles.visuallyHidden}>, {t.precipitation_chance}:</span>{' '}
+                      <span className={a11y.visuallyHidden}>, {t.precipitation_chance}:</span>{' '}
                       {chance}%
                     </span>
                   )}
                 </span>
-                <span className={styles.visuallyHidden}>
+                <span className={a11y.visuallyHidden}>
                   ,{' '}
                   {t.temperature_range
-                    .replace('{min}', degrees(min))
-                    .replace('{max}', `${uncertain ? `${t.approximately} ` : ''}${degrees(max)}`)}
+                    .replace('{min}', formatDegrees(min))
+                    .replace(
+                      '{max}',
+                      `${uncertain ? `${t.approximately} ` : ''}${formatDegrees(max)}`,
+                    )}
                 </span>
                 <span className={styles.min} aria-hidden>
-                  {degrees(min)}
+                  {formatDegrees(min)}
                 </span>
                 <span className={styles.track} aria-hidden>
                   <span
@@ -124,7 +131,7 @@ export function DaysOverview({
                   aria-hidden
                 >
                   {uncertain && '≈'}
-                  {degrees(max)}
+                  {formatDegrees(max)}
                 </span>
               </button>
             </li>

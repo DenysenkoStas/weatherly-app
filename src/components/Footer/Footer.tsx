@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import type { AboutFeature } from '../../utils/aboutIcons'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './Footer.module.scss'
 
 const OPEN_METEO_URL = 'https://open-meteo.com/'
@@ -43,7 +44,7 @@ function ExternalLink({ href, newTab, children }: ExternalLinkProps) {
   return (
     <a className={styles.link} href={href} target="_blank" rel="noopener noreferrer">
       {children}
-      <span className={styles.visuallyHidden}> ({newTab})</span>
+      <span className={a11y.visuallyHidden}> ({newTab})</span>
     </a>
   )
 }

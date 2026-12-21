@@ -1,4 +1,3 @@
-@use '../../styles/a11y' as *;
 @use '../../styles/breakpoints' as *;
 
 // Mobile: the tiles, then the sun under a line. Desktop: one row, the sun on the right
@@ -140,10 +139,6 @@
 
 .moonText {
   text-align: center;
-}
-
-.visuallyHidden {
-  @include visually-hidden;
 }
 
 .windArrow {

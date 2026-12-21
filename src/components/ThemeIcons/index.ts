@@ -6,4 +6,5 @@ export {
   ShareIcon,
   CheckIcon,
   CompareIcon,
+  WindArrowIcon,
 } from './ThemeIcons'

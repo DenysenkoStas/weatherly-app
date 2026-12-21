@@ -14,6 +14,7 @@ import {
 } from '../../utils/detailIcons'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './DaySummary.module.scss'
 
 export interface DaySummaryTranslations extends Record<PolarState, string>, OutfitTextTranslations {
@@ -102,10 +103,10 @@ export function DaySummary({
           t[polar]
         ) : (
           <>
-            <span className={styles.visuallyHidden}>{t.sunrise} </span>
+            <span className={a11y.visuallyHidden}>{t.sunrise} </span>
             {formatClock(forecast.sunrise[dayIndex], clock)}
             <span aria-hidden="true"> – </span>
-            <span className={styles.visuallyHidden}>, {t.sunset} </span>
+            <span className={a11y.visuallyHidden}>, {t.sunset} </span>
             {formatClock(forecast.sunset[dayIndex], clock)}
           </>
         )}
@@ -118,7 +119,7 @@ export function DaySummary({
       )}
       {precipitation !== null && (
         <Item icon={raindropIcon} title={t.precipitation_day}>
-          <span className={styles.visuallyHidden}>{t.precipitation_amount}: </span>
+          <span className={a11y.visuallyHidden}>{t.precipitation_amount}: </span>
           {Number(precipitation.toFixed(1))} {t.precipitation_unit}
           <span className={styles.note} aria-hidden="true">
             {' · '}
@@ -138,7 +139,7 @@ export function DaySummary({
       )}
       {wind !== null && (
         <Item icon={windIcon} iconClassName={styles.windIcon} title={t.max_wind}>
-          <span className={styles.visuallyHidden}>{t.max_wind}: </span>
+          <span className={a11y.visuallyHidden}>{t.max_wind}: </span>
           {Math.round(wind)} {t.wind_unit}
           {gusts !== null && (
             <span className={styles.note}>
@@ -162,7 +163,7 @@ export function DaySummary({
           iconClassName={hasSmallOutfitIcon(outfit.level) ? styles.smallIcon : undefined}
           title={t.outfit}
         >
-          <span className={styles.visuallyHidden}>{t.outfit}: </span>
+          <span className={a11y.visuallyHidden}>{t.outfit}: </span>
           {formatOutfitSummary(outfit, t)}
           <span className={styles.note} aria-hidden="true">
             {' · '}

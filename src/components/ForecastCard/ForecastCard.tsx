@@ -3,7 +3,9 @@ import type { KeyboardEvent } from 'react'
 import type { Coords, Units, WeatherDaily, WeatherHourly } from '../../types'
 import {
   getHourlyForDay,
+  formatDayOfMonth,
   formatHourLabel,
+  formatShortDay,
   getCityHour,
   getCurrentHourIndex,
   getOutdoorTime,
@@ -21,9 +23,12 @@ import { getWeatherIcon } from '../../utils/wmoIcons'
 import { DaySummary } from './DaySummary'
 import type { DaySummaryTranslations } from './DaySummary'
 import { MeteoIcon } from '../MeteoIcon'
+import { WindArrowIcon } from '../ThemeIcons'
 import { getWeatherLabel } from '../../utils'
+import { SegmentedControl } from '../SegmentedControl'
 import { useHorizontalScroll } from '../../hooks/useHorizontalScroll'
 import { useClock } from '../../hooks/useTimeFormat'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './ForecastCard.module.scss'
 
 // Keep in sync with .hourlyTrack in ForecastCard.module.scss
@@ -110,7 +115,6 @@ export function ForecastCard({
   const hourlyScrollRef = useRef<HTMLDivElement>(null)
   const dayPickerRef = useRef<HTMLDivElement>(null)
   const gradientId = `chart-fill-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-  const viewName = useId()
   // Stays when another day is picked
   const [view, setView] = useState<HourlyView>('temperature')
   const clock = useClock()
@@ -119,9 +123,9 @@ export function ForecastCard({
   const selectedDate = forecast.time[selectedDayIndex]
   const hours = useMemo(() => getHourlyForDay(hourly, selectedDate), [hourly, selectedDate])
   const hourlyOverflow = useHorizontalScroll(hourlyScrollRef, hours.length)
-  const selectedDateObj = new Date(selectedDate)
-  const dayLabel = selectedDayIndex === 0 ? t.today : t.days_full[selectedDateObj.getUTCDay()]
-  const dateLabel = `${selectedDateObj.getUTCDate()} ${t.months[selectedDateObj.getUTCMonth()]}`
+  const dayLabel =
+    selectedDayIndex === 0 ? t.today : t.days_full[new Date(selectedDate).getUTCDay()]
+  const dateLabel = formatDayOfMonth(selectedDate, t)
   const currentHourIndex = selectedDayIndex === 0 ? getCurrentHourIndex(hours, timezone) : null
 
   const uncertainHighs = useMemo(
@@ -168,21 +172,9 @@ export function ForecastCard({
       case 'wind':
         return (
           <>
-            <svg
-              className={styles.windArrow}
-              style={{ transform: `rotate(${hour.windDirection + 180}deg)` }}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 20V4M6 10l6-6 6 6" />
-            </svg>
+            <WindArrowIcon className={styles.windArrow} direction={hour.windDirection} />
             {Math.round(hour.windSpeed)}
-            <span className={styles.visuallyHidden}>
+            <span className={a11y.visuallyHidden}>
               {` ${t.wind_unit}, ${t.directions[getCompassIndex(hour.windDirection)]}`}
             </span>
           </>
@@ -191,7 +183,7 @@ export function ForecastCard({
         return (
           <>
             {Number(hour.precipitation.toFixed(1))}
-            <span className={styles.visuallyHidden}> {t.precipitation_unit}</span>
+            <span className={a11y.visuallyHidden}> {t.precipitation_unit}</span>
           </>
         )
     }
@@ -283,9 +275,7 @@ export function ForecastCard({
         data-fade-end={dayPickerOverflow.end || undefined}
       >
         {forecast.time.map((dateStr, i) => {
-          const date = new Date(dateStr)
-          // The weekday repeats over two weeks: the day of the month tells them apart
-          const label = i === 0 ? t.today : `${t.days[date.getUTCDay()]} ${date.getUTCDate()}`
+          const label = formatShortDay(dateStr, i === 0, t)
           const isSelected = selectedDayIndex === i
           const precipChance = forecast.precipitation_probability_max[i] ?? 0
           return (
@@ -320,7 +310,7 @@ export function ForecastCard({
                       <span className={styles.approximately} aria-hidden>
                         ≈
                       </span>
-                      <span className={styles.visuallyHidden}>{t.approximately}</span>{' '}
+                      <span className={a11y.visuallyHidden}>{t.approximately}</span>{' '}
                     </>
                   )}
                   {Math.round(forecast.temperature_2m_max[i])}
@@ -333,7 +323,7 @@ export function ForecastCard({
               </span>
               {precipChance > 0 ? (
                 <span className={styles.dayTabPrecip} title={t.precipitation_chance}>
-                  <span className={styles.visuallyHidden}>{t.precipitation_chance}: </span>
+                  <span className={a11y.visuallyHidden}>{t.precipitation_chance}: </span>
                   {precipChance}%
                 </span>
               ) : (
@@ -360,22 +350,15 @@ export function ForecastCard({
               </span>
             </h2>
 
-            <fieldset className={styles.views}>
-              <legend className={styles.visuallyHidden}>{t.hourly_view}</legend>
-              {HOURLY_VIEWS.map((option) => (
-                <label key={option} className={styles.view}>
-                  <input
-                    className={styles.viewInput}
-                    type="radio"
-                    name={viewName}
-                    value={option}
-                    checked={view === option}
-                    onChange={() => setView(option)}
-                  />
-                  <span className={styles.viewLabel}>{t.hourly_views[option]}</span>
-                </label>
-              ))}
-            </fieldset>
+            <SegmentedControl
+              compact
+              className={styles.views}
+              legend={t.hourly_view}
+              options={HOURLY_VIEWS}
+              value={view}
+              labels={t.hourly_views}
+              onChange={setView}
+            />
           </div>
 
           <DaySummary
@@ -393,7 +376,7 @@ export function ForecastCard({
           />
 
           {outdoor && (
-            <p className={styles.visuallyHidden}>
+            <p className={a11y.visuallyHidden}>
               {`${t.outdoor}: ${formatHourLabel(outdoor.start, clock)}–${formatHourLabel(outdoor.end, clock)}, ${outdoorReason}`}
             </p>
           )}
@@ -480,7 +463,7 @@ export function ForecastCard({
                 >
                   <span className={styles.hourTime}>
                     {currentHourIndex === i && (
-                      <span className={styles.visuallyHidden}>{t.now}, </span>
+                      <span className={a11y.visuallyHidden}>{t.now}, </span>
                     )}
                     {formatHourLabel(hour.time, clock)}
                   </span>
@@ -493,7 +476,7 @@ export function ForecastCard({
                   <span className={styles.hourValue}>{renderValue(hour)}</span>
                   {hour.precipitationProbability > 0 ? (
                     <span className={styles.hourPrecip}>
-                      <span className={styles.visuallyHidden}>{t.precipitation_chance}: </span>
+                      <span className={a11y.visuallyHidden}>{t.precipitation_chance}: </span>
                       {hour.precipitationProbability}%
                     </span>
                   ) : (

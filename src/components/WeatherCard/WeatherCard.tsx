@@ -15,6 +15,7 @@ import { useClock } from '../../hooks/useTimeFormat'
 import { formatClock, formatDeviceTime } from '../../utils'
 import { WeatherAlerts } from './WeatherAlerts'
 import type { WeatherAlertsTranslations } from './WeatherAlerts'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './WeatherCard.module.scss'
 
 interface WeatherCardTranslations extends WeatherAlertsTranslations {
@@ -124,7 +125,7 @@ export function WeatherCard({
           <ShareIcon className={styles.shareIcon} />
         )}
       </button>
-      <p className={styles.visuallyHidden} role="status">
+      <p className={a11y.visuallyHidden} role="status">
         {shareCopied ? t.link_copied : ''}
       </p>
       <button

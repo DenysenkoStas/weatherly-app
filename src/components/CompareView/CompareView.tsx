@@ -10,19 +10,24 @@ import type {
 } from '../../types'
 import {
   formatClock,
+  formatDegrees,
+  formatFullDay,
   formatHourLabel,
+  formatShortDay,
   getChartPoints,
   getCompareHours,
   getLinePath,
   getRangePosition,
   getWeatherLabel,
   haveDifferentClocks,
+  isPageShortcut,
 } from '../../utils'
 import type { CompareTimeMode } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
-import { isPageShortcut } from '../../utils/shortcuts'
 import { useClock } from '../../hooks/useTimeFormat'
 import { MeteoIcon } from '../MeteoIcon'
+import { SegmentedControl } from '../SegmentedControl'
+import a11y from '../../styles/a11y.module.scss'
 import styles from './CompareView.module.scss'
 
 export interface CompareCity {
@@ -57,8 +62,6 @@ interface CompareViewProps {
   t: Translations
 }
 
-const degrees = (value: number) => `${Math.round(value)}°`
-
 /** A city with everything loaded */
 interface ReadyCity {
   name: string
@@ -82,6 +85,7 @@ const isReady = (city: CompareCity | null): city is ReadyCity =>
 const CHART_STEP = 10
 const CHART_MIN_RANGE = 8
 const LABEL_EVERY = 6
+const TIME_MODES: readonly CompareTimeMode[] = ['local', 'same']
 
 export function CompareView({
   first,
@@ -168,8 +172,8 @@ export function CompareView({
     ? [
         {
           label: t.compare.high_low,
-          a: `${degrees(first.forecast.temperature_2m_max[0])} / ${degrees(first.forecast.temperature_2m_min[0])}`,
-          b: `${degrees(second.forecast.temperature_2m_max[0])} / ${degrees(second.forecast.temperature_2m_min[0])}`,
+          a: `${formatDegrees(first.forecast.temperature_2m_max[0])} / ${formatDegrees(first.forecast.temperature_2m_min[0])}`,
+          b: `${formatDegrees(second.forecast.temperature_2m_max[0])} / ${formatDegrees(second.forecast.temperature_2m_min[0])}`,
         },
         {
           label: t.feels_like,
@@ -315,7 +319,6 @@ function HourlyChart({
   clock: ReturnType<typeof useClock>
   t: Translations
 }) {
-  const modeName = useId()
   const canSwitch = haveDifferentClocks(first.timezone, second.timezone, date)
   const mode = canSwitch ? timeMode : 'local'
   const hours = getCompareHours(hoursOf(first), hoursOf(second), date, mode)
@@ -336,10 +339,7 @@ function HourlyChart({
   const pointsA = all.slice(0, a.length).map((p, k) => ({ ...p, x: a[k].i * CHART_STEP }))
   const pointsB = all.slice(a.length).map((p, k) => ({ ...p, x: b[k].i * CHART_STEP }))
   const values = [...a, ...b].map((p) => p.value)
-  const d = new Date(date)
-  const dayTitle = isToday
-    ? t.today
-    : `${t.days_full[d.getUTCDay()]} ${d.getUTCDate()} ${t.months[d.getUTCMonth()]}`
+  const dayTitle = formatFullDay(date, isToday, t)
   // The same moment shows each city's own hours, one row in its colour
   const showSecondHours = mode === 'same' && hours.timeB
 
@@ -362,22 +362,15 @@ function HourlyChart({
           {t.compare.hourly} · {dayTitle}
         </h2>
         {canSwitch && (
-          <fieldset className={styles.modes}>
-            <legend className={styles.visuallyHidden}>{t.compare.time_mode}</legend>
-            {(['local', 'same'] as const).map((option) => (
-              <label key={option} className={styles.mode}>
-                <input
-                  className={styles.modeInput}
-                  type="radio"
-                  name={modeName}
-                  value={option}
-                  checked={mode === option}
-                  onChange={() => onTimeModeChange(option)}
-                />
-                <span className={styles.modeLabel}>{t.compare.time_modes[option]}</span>
-              </label>
-            ))}
-          </fieldset>
+          <SegmentedControl
+            compact
+            className={styles.modes}
+            legend={t.compare.time_mode}
+            options={TIME_MODES}
+            value={mode}
+            labels={t.compare.time_modes}
+            onChange={onTimeModeChange}
+          />
         )}
       </div>
       <div className={styles.legend} aria-hidden>
@@ -391,8 +384,8 @@ function HourlyChart({
         </span>
       </div>
       <div className={styles.chart} aria-hidden>
-        <span className={styles.axisMax}>{degrees(Math.max(...values))}</span>
-        <span className={styles.axisMin}>{degrees(Math.min(...values))}</span>
+        <span className={styles.axisMax}>{formatDegrees(Math.max(...values))}</span>
+        <span className={styles.axisMin}>{formatDegrees(Math.min(...values))}</span>
         <svg viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" className={styles.svg}>
           <path d={getLinePath(pointsA)} className={styles.pathA} />
           <path d={getLinePath(pointsB)} className={styles.pathB} />
@@ -406,7 +399,7 @@ function HourlyChart({
           {hours.timeB?.map((time, i) => (i % LABEL_EVERY === 0 ? label(time, i) : null))}
         </div>
       )}
-      <table className={styles.visuallyHidden}>
+      <table className={a11y.visuallyHidden}>
         <tbody>
           {hours.time.map((time, i) => {
             const value = hours.b[i]
@@ -415,12 +408,12 @@ function HourlyChart({
               <tr key={time}>
                 <th>{formatHourLabel(time, clock)}</th>
                 <td>
-                  {first.name} {hours.a[i] !== null ? degrees(hours.a[i]) : '—'}
+                  {first.name} {hours.a[i] !== null ? formatDegrees(hours.a[i]) : '—'}
                 </td>
                 <td>
                   {second.name}
                   {timeB && ` ${hourLabel(timeB)}`}{' '}
-                  {value !== null && value !== undefined ? degrees(value) : '—'}
+                  {value !== null && value !== undefined ? formatDegrees(value) : '—'}
                 </td>
               </tr>
             )
@@ -464,8 +457,7 @@ function DaysCompare({
       <h2 className={styles.title}>{title}</h2>
       <ul className={styles.dayList}>
         {days.map(({ date, i, j }) => {
-          const d = new Date(date)
-          const label = i === 0 ? t.today : `${t.days[d.getUTCDay()]} ${d.getUTCDate()}`
+          const label = formatShortDay(date, i === 0, t)
           const bar = (forecast: WeatherDaily, k: number, side: Side) => {
             const pos = getRangePosition(
               forecast.temperature_2m_min[k],
@@ -479,7 +471,7 @@ function DaysCompare({
             )
           }
           const range = (forecast: WeatherDaily, k: number) =>
-            `${degrees(forecast.temperature_2m_min[k])}…${degrees(forecast.temperature_2m_max[k])}`
+            `${formatDegrees(forecast.temperature_2m_min[k])}…${formatDegrees(forecast.temperature_2m_max[k])}`
           return (
             <li key={date}>
               <button
@@ -495,11 +487,11 @@ function DaysCompare({
                 </span>
                 <span className={styles.ranges}>
                   <span className={styles.a}>
-                    <span className={styles.visuallyHidden}>{first.name} </span>
+                    <span className={a11y.visuallyHidden}>{first.name} </span>
                     {range(first.forecast, i)}
                   </span>
                   <span className={styles.b}>
-                    <span className={styles.visuallyHidden}>, {second.name} </span>
+                    <span className={a11y.visuallyHidden}>, {second.name} </span>
                     {range(second.forecast, j)}
                   </span>
                 </span>
