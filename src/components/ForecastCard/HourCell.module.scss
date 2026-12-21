@@ -1,0 +1,73 @@
+.hourCell {
+  // Anchors the screen-reader-only labels: otherwise they are placed outside the scrolling row
+  // and widen the whole page
+  position: relative;
+  display: flex;
+  grid-row: 2;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  // The caption row below makes up for the bottom padding
+  padding: 10px 0 4px;
+}
+
+.hourCellCurrent .hourTime {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.hourCellCurrent .hourValue {
+  color: var(--text-heading);
+}
+
+.hourTime {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.hourIcon {
+  width: 40px;
+  height: 40px;
+  margin-block: -4px;
+  filter: var(--icon-filter);
+}
+
+.hourValue {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-heading);
+}
+
+.windArrow {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+}
+
+.hourPrecip {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+// The muted time and the blue chance fall short of 4.5:1 on the green
+.hourCellOutdoor {
+  .hourTime {
+    color: var(--text);
+  }
+
+  &.hourCellCurrent .hourTime,
+  .hourPrecip {
+    color: var(--accent-hover);
+  }
+}
+
+.hourPrecipPlaceholder {
+  height: 14px;
+}

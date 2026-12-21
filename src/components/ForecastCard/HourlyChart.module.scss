@@ -1,0 +1,57 @@
+.chart {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  min-height: 96px;
+}
+
+.chartSvg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: visible;
+}
+
+.chartFillTop {
+  stop-color: var(--accent);
+  stop-opacity: 0.25;
+}
+
+.chartFillBottom {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.chartLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chartBar {
+  fill: var(--accent);
+  opacity: 0.45;
+}
+
+.chartBarCurrent {
+  opacity: 1;
+}
+
+.chartDot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.chartDotCurrent {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
