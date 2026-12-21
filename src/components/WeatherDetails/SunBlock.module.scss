@@ -1,0 +1,97 @@
+@use '../../styles/breakpoints' as *;
+
+.sun {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+
+  // To the right of the details, split by a vertical line
+  @media (min-width: $desktop) {
+    flex: 0 0 320px;
+    align-self: stretch;
+    padding-top: 0;
+    padding-left: 24px;
+    width: auto;
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+}
+
+// No sunrise or sunset to show, but the block keeps its usual height
+.polar {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 88px;
+
+  @media (min-width: $desktop) {
+    min-height: 0;
+  }
+}
+
+.polarLabel {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-heading);
+}
+
+.sunEnd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.sunIcon {
+  width: 40px;
+  height: 40px;
+  margin-block: -6px -2px;
+  filter: var(--icon-filter);
+}
+
+.sunTime {
+  // "7:54 AM" stays on one line on narrow screens
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.sunMiddle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sunTrack {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.sunFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  border-radius: 2px;
+}
+
+.sunDot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: #fbbf24;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+  transform: translate(-50%, -50%);
+}
