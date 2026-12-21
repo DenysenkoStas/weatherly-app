@@ -133,27 +133,30 @@ export function HourlyChart({
           {hours.timeB?.map((time, i) => (i % LABEL_EVERY === 0 ? label(time, i) : null))}
         </div>
       )}
-      <table className={a11y.visuallyHidden}>
-        <tbody>
-          {hours.time.map((time, i) => {
-            const value = hours.b[i]
-            const timeB = hours.timeB?.[i]
-            return (
-              <tr key={time}>
-                <th>{formatHourLabel(time, clock)}</th>
-                <td>
-                  {first.name} {hours.a[i] !== null ? formatDegrees(hours.a[i]) : '—'}
-                </td>
-                <td>
-                  {second.name}
-                  {timeB && ` ${hourLabel(timeB)}`}{' '}
-                  {value !== null && value !== undefined ? formatDegrees(value) : '—'}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      {/* A table ignores the 1px width of the class: long names would widen the page */}
+      <div className={a11y.visuallyHidden}>
+        <table>
+          <tbody>
+            {hours.time.map((time, i) => {
+              const value = hours.b[i]
+              const timeB = hours.timeB?.[i]
+              return (
+                <tr key={time}>
+                  <th>{formatHourLabel(time, clock)}</th>
+                  <td>
+                    {first.name} {hours.a[i] !== null ? formatDegrees(hours.a[i]) : '—'}
+                  </td>
+                  <td>
+                    {second.name}
+                    {timeB && ` ${hourLabel(timeB)}`}{' '}
+                    {value !== null && value !== undefined ? formatDegrees(value) : '—'}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

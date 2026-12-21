@@ -128,3 +128,16 @@ test('keeps the name picked in the search, not the ward the coordinates fall in'
   await expect(now.getByRole('heading', { name: 'Токіо' })).toBeVisible()
   await expect(page.getByText('Шінджюку')).toHaveCount(0)
 })
+
+test('long names do not make the page wider than a phone', async ({ page, context }) => {
+  await context.route(/^https:\/\/nominatim\./, (route) =>
+    route.fulfill({
+      json: { address: { city: "Кам'янець-Подільський" } },
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  )
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('./?lat=49.59&lon=34.55&vs=50.45,30.52')
+  await expect(page.getByRole('table')).toBeAttached()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
