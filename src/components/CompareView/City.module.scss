@@ -1,0 +1,120 @@
+@use './iconButton' as *;
+
+.city {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.cityHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--city);
+}
+
+.cityName {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  @include icon-button;
+
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+}
+
+.stub {
+  display: inline-block;
+  width: 80px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--surface-hover);
+}
+
+.icon {
+  width: 72px;
+  height: 72px;
+  filter: var(--icon-filter);
+}
+
+.temp {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--text-heading);
+}
+
+.description {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.loadingBlock {
+  width: 100%;
+  height: 140px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--surface-hover);
+}
+
+.error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.picker {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.choice {
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}

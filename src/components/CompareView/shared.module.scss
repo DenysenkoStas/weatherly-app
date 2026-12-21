@@ -1,0 +1,28 @@
+.a {
+  --city: var(--city-a);
+}
+
+.b {
+  --city: var(--city-b);
+}
+
+.card {
+  margin-top: 16px;
+  padding: 20px 16px 16px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+.title {
+  margin: 0;
+  padding-inline: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}

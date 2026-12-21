@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import type { WeatherCurrent, WeatherDaily, WeatherHourly } from '../../types'
 import { en } from '../../locales'
 import { CompareView } from './CompareView'
-import type { CompareCity } from './CompareView'
+import type { CompareCity } from './compareCity'
 
 const days = ['2026-12-20', '2026-12-21']
 
