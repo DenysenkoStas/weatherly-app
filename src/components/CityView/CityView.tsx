@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useRef } from 'react'
-import type { ReactNode, RefObject } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
+import type { RefObject } from 'react'
 import type { AirQualityResponse, PressureUnit, Translations } from '../../types'
 import { getCityHour, getOutfit } from '../../utils'
 import type { HighSpread } from '../../utils'
+import type { SwipeStop } from '../../utils/swipeStops'
 import { useShouldAnimate } from '../../hooks/useMotion'
 import { AirQualityCard } from '../AirQualityCard'
 import { AirQualityCardSkeleton } from '../AirQualityCardSkeleton'
@@ -12,6 +13,7 @@ import { ForecastCard } from '../ForecastCard'
 import { ForecastCardSkeleton } from '../ForecastCardSkeleton'
 import { OutfitCard } from '../OutfitCard'
 import { OutfitCardSkeleton } from '../OutfitCardSkeleton'
+import { SwipeDots } from '../SwipeDots'
 import { WeatherCardSkeleton } from '../WeatherCardSkeleton'
 import { WeatherDetails } from '../WeatherDetails'
 import { WeatherDetailsSkeleton } from '../WeatherDetailsSkeleton'
@@ -35,13 +37,17 @@ interface CityViewProps extends Omit<NowCardProps, 'now' | 't'> {
   onSelectDay: (index: number) => void
   /** Mobile: the current weather is swiped between the location and the favorites */
   swipeRef: RefObject<HTMLDivElement | null>
-  /** Under the current weather: where the swipe is */
-  swipeDots: ReactNode
+  /** The location and the favorites, for the dots under the current weather; null without a place */
+  swipeStops: SwipeStop[] | null
+  swipeIndex: number
   t: Translations
 }
 
-/** All the cards of one city, or their skeletons while it loads */
-export function CityView({
+/**
+ * All the cards of one city, or their skeletons while it loads. Memoized: a search in the header
+ * or a new theme renders the app but changes nothing here, so keep the props stable
+ */
+export const CityView = memo(function CityView({
   now,
   forecast,
   loadingNow,
@@ -55,7 +61,8 @@ export function CityView({
   selectedDayIndex,
   onSelectDay,
   swipeRef,
-  swipeDots,
+  swipeStops,
+  swipeIndex,
   t,
   ...nowCardProps
 }: CityViewProps) {
@@ -115,7 +122,7 @@ export function CityView({
             <NowCard now={now} forecast={forecast} units={units} t={tWithUnits} {...nowCardProps} />
           )}
         </div>
-        {swipeDots}
+        {swipeStops && <SwipeDots stops={swipeStops} index={swipeIndex} />}
       </div>
 
       <div ref={forecastRef} className={styles.aside}>
@@ -202,4 +209,4 @@ export function CityView({
       )}
     </main>
   )
-}
+})

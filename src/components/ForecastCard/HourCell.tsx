@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { formatHourLabel, getCompassIndex, getWeatherLabel } from '../../utils'
 import type { HourlyEntry } from '../../utils'
 import { getWeatherIcon } from '../../utils/wmoIcons'
@@ -30,8 +31,18 @@ interface HourCellProps {
   t: HourCellTranslations
 }
 
-/** An hour of the forecast: the time, the weather, the value of the chosen view, the rain chance */
-export function HourCell({ hour, index, view, isCurrent, isOutdoor, t }: HourCellProps) {
+/**
+ * An hour of the forecast: the time, the weather, the value of the chosen view, the rain chance.
+ * Memoized: the row renders again whenever an edge fades in or out while it scrolls
+ */
+export const HourCell = memo(function HourCell({
+  hour,
+  index,
+  view,
+  isCurrent,
+  isOutdoor,
+  t,
+}: HourCellProps) {
   const clock = useClock()
   const weather = getWeatherLabel(hour.weatherCode, t.weather, t.weather_unknown)
 
@@ -89,4 +100,4 @@ export function HourCell({ hour, index, view, isCurrent, isOutdoor, t }: HourCel
       )}
     </div>
   )
-}
+})

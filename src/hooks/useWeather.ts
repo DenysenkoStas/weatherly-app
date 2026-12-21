@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useLatestRequest } from './useLatestRequest'
 import type {
   Units,
@@ -174,19 +174,37 @@ export function useWeather(): UseWeatherReturn {
     [start],
   )
 
-  return {
-    weather,
-    forecast,
-    hourly,
-    minutely,
-    timezone,
-    updatedAt,
-    units,
-    yesterday,
-    fromCache,
-    loading,
-    refreshing,
-    error,
-    fetch,
-  }
+  // One object until something in it changes: the cards built from it are memoized
+  return useMemo(
+    () => ({
+      weather,
+      forecast,
+      hourly,
+      minutely,
+      timezone,
+      updatedAt,
+      units,
+      yesterday,
+      fromCache,
+      loading,
+      refreshing,
+      error,
+      fetch,
+    }),
+    [
+      weather,
+      forecast,
+      hourly,
+      minutely,
+      timezone,
+      updatedAt,
+      units,
+      yesterday,
+      fromCache,
+      loading,
+      refreshing,
+      error,
+      fetch,
+    ],
+  )
 }

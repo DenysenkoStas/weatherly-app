@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCityLists } from './hooks/useCityLists'
 import { useCityName } from './hooks/useCityName'
 import { useCitySwipe } from './hooks/useCitySwipe'
@@ -24,7 +24,6 @@ import { FavoritesList } from './components/FavoritesList'
 import { Footer } from './components/Footer'
 import { Header, HeaderActions } from './components/Header'
 import { SearchBar } from './components/SearchBar'
-import { SwipeDots } from './components/SwipeDots'
 import type { FavoriteCity, GeoResult } from './types'
 import { getSky, parseLaunchAction } from './utils'
 import layout from './styles/layout.module.scss'
@@ -95,10 +94,10 @@ function App() {
     [reset, addRecentCity, handlePickCity],
   )
 
-  const handleToggleFavorite = () => {
+  const handleToggleFavorite = useCallback(() => {
     if (!coords || !currentId || !cityName) return
     toggleFavorite({ id: currentId, name: cityName, latitude: coords.lat, longitude: coords.lon })
-  }
+  }, [coords, currentId, cityName, toggleFavorite])
 
   const swipeRef = useRef<HTMLDivElement>(null)
   const swipe = useCitySwipe(swipeRef, {
@@ -116,8 +115,8 @@ function App() {
   const loading = report.loading || (geolocation.loading && !coords)
   const loadingNow = loading || (!!coords && (!weather || !cityName))
   const loadingForecast = loading || (!!coords && !forecast)
-  const now = toCityNow(report, cityName)
-  const cityForecast = toCityForecast(report, coords)
+  const now = useMemo(() => toCityNow(report, cityName), [report, cityName])
+  const cityForecast = useMemo(() => toCityForecast(report, coords), [report, coords])
   // Labels follow the data on screen, so a pending refetch never shows °F next to °C values
   const shownUnits = report.units ?? units
 
@@ -190,7 +189,8 @@ function App() {
         onCompare={compare.open}
         compareButtonId={COMPARE_BUTTON_ID}
         swipeRef={swipeRef}
-        swipeDots={coords && <SwipeDots stops={swipe.stops} index={swipe.index} />}
+        swipeStops={coords && swipe.stops}
+        swipeIndex={swipe.index}
         t={t}
       />
     )
